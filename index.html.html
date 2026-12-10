@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPS3524: Communicating Information — Interactive Lecture & Time to Climb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1926;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for slide overview & mobile overflow */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f2537;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d95d1e;
+    }
+    .slide-fade-in {
+      animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .climber-bounce {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake-error {
+      animation: shakeError 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#0b1926] text-slate-800 select-none sm:select-auto">
+
+  <!-- Class Passcode Gate Overlay -->
+  <div id="passcode-gate" class="fixed inset-0 z-50 bg-gradient-to-br from-[#0b1926] via-[#0f2537] to-[#08131d] text-white flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div id="passcode-card" class="w-full max-w-md bg-[#11293d]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md space-y-6">
+      <!-- University Header -->
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#d95d1e] flex items-center justify-center font-extrabold text-white text-sm shadow">UoY</div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-200">University of York</div>
+            <div class="text-[11px] text-[#f28c52] font-semibold">Europe Campus • CITY College</div>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+          🔒 Protected
+        </span>
+      </div>
+
+      <!-- Course Info -->
+      <div class="text-center space-y-1.5">
+        <div class="text-xs font-bold uppercase tracking-widest text-[#f28c52]">CPS3524 — Social Cognition &amp; Behaviour</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Communicating Information</h1>
+        <p class="text-xs sm:text-sm text-slate-300">Dr. Eleni Rachanioti • Week 8 Interactive Lecture</p>
+      </div>
+
+      <!-- Passcode Form -->
+      <form onsubmit="handleUnlockSubmit(event)" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="class-passcode-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">Enter Class Passcode</label>
+            <button type="button" onclick="togglePasscodeHint()" class="text-[11px] text-slate-400 hover:text-amber-300 underline transition">
+              Instructor Info
+            </button>
+          </div>
+          <div class="relative">
+            <input
+              id="class-passcode-input"
+              type="password"
+              autocomplete="off"
+              placeholder="e.g., CPS3524"
+              class="w-full px-4 py-3 pr-16 rounded-xl bg-[#0b1926] border border-white/20 text-white placeholder-slate-500 text-sm sm:text-base font-mono tracking-wider focus:outline-none focus:border-[#d95d1e] transition"
+            />
+            <button
+              type="button"
+              onclick="togglePasscodeVisibility()"
+              id="passcode-vis-btn"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white px-2 py-1 rounded-md bg-white/5"
+            >
+              Show
+            </button>
+          </div>
+
+          <!-- Error Message -->
+          <p id="passcode-error-msg" class="hidden text-xs text-rose-400 font-medium mt-2">
+            Incorrect passcode. Please check Google Classroom for your class code.
+          </p>
+
+          <!-- Collapsible Instructor Helper Box -->
+          <div id="passcode-instructor-box" class="hidden mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-1.5">
+            <div class="font-bold text-amber-300">Instructor Note:</div>
+            <p>Share passcode <strong class="font-mono bg-black/30 px-1.5 py-0.5 rounded text-white">CPS3524</strong> (case-insensitive) in your Google Classroom post so only your enrolled students can unlock the slides.</p>
+          </div>
+        </div>
+
+        <!-- Remember on this device checkbox -->
+        <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="remember-passcode-cb" type="checkbox" checked class="w-4 h-4 rounded accent-[#d95d1e] cursor-pointer" />
+          <span>Remember on this device during this session</span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-extrabold text-sm sm:text-base shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+        >
+          <span>🔓</span>
+          <span>Unlock Lecture</span>
+        </button>
+      </form>
+
+      <div class="text-center text-[11px] text-slate-400 border-t border-white/10 pt-3">
+        Includes all 45 lecture slides + 2 interactive student labs
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-[#0f2537] text-white border-b border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-2 z-30 shadow-md">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button onclick="toggleDrawer()" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2 text-xs sm:text-sm font-medium" title="Slide Index">
+        <svg class="w-4 h-4 text-[#d95d1e]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span class="hidden md:inline">All 47 Slides</span>
+      </button>
+      <div class="truncate">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52] block sm:inline sm:mr-2">CPS3524</span>
+        <span class="text-xs sm:text-sm font-medium text-slate-200 truncate">Social Cognition &amp; Behaviour: Communicating Information</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <button onclick="toggleSound()" id="sound-toggle-btn" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition text-xs font-medium" title="Toggle Quiz Sound Effects">
+        🔊
+      </button>
+      <button onclick="toggleFullScreen()" class="hidden sm:flex p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition text-xs font-medium items-center gap-1" title="Toggle Full-Screen">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+      <button onclick="goToSlide(23)" class="px-2.5 py-1.5 rounded-lg bg-[#d95d1e] hover:bg-[#c24e14] text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Checkpoint 1 (Slide 24)">
+        <span>🏔️</span>
+        <span class="hidden lg:inline">Climb Quiz (S24)</span>
+        <span class="lg:hidden">S24</span>
+      </button>
+      <button onclick="goToSlide(40)" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Smile & Emotion Decoder (Slide 41)">
+        <span>😊</span>
+        <span class="hidden lg:inline">Smile Decoder (S41)</span>
+        <span class="lg:hidden">S41</span>
+      </button>
+      <div id="slide-counter" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 text-xs sm:text-sm font-mono font-semibold border border-slate-700">
+        1 / 47
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Bar -->
+  <div class="w-full h-1.5 bg-slate-800">
+    <div id="progress-bar" class="h-full bg-gradient-to-r from-[#d95d1e] to-amber-400 transition-all duration-300" style="width: 2.12%;"></div>
+  </div>
+
+  <!-- Slide Overview Drawer (Collapsible) -->
+  <div id="slide-drawer" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden" onclick="toggleDrawer()">
+    <aside class="w-80 max-w-[85vw] h-full bg-[#0f2537] text-white border-r border-slate-700 flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+      <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-sm uppercase tracking-wider text-[#f28c52]">Full Lecture Outline</h2>
+          <p class="text-xs text-slate-400">All 45 Slides + 2 Interactive Labs</p>
+        </div>
+        <button onclick="toggleDrawer()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="drawer-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex items-center justify-center p-2 sm:p-5 md:p-8 overflow-y-auto">
+    <div id="slide-stage" class="w-full max-w-6xl min-h-[520px] md:min-h-[610px] bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between relative">
+      <!-- Dynamic Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- Bottom Control Bar -->
+  <footer class="bg-[#0f2537] text-white border-t border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-4 z-30">
+    <div class="text-xs text-slate-400 hidden sm:flex items-center gap-2">
+      <span>University of York Europe Campus • CITY College</span>
+      <span>|</span>
+      <span>Use <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">→</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">Space</kbd> to navigate</span>
+    </div>
+
+    <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
+      <button id="prev-btn" onclick="prevSlide()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <span class="text-xs text-slate-400 sm:hidden" id="mobile-slide-title">Slide 1</span>
+
+      <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow transition flex items-center gap-1.5">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // SLIDE DATA (SLIDES 1 TO 23 FROM LECTURE + SLIDE 24 INTERACTIVE QUIZ)
+    // =========================================================================
+    const slides = [
+      // SLIDE 1: Title Slide
+      {
+        title: "Title: Communicating Information",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#16354f] to-[#0c1d2c] text-white p-8 sm:p-14 relative overflow-hidden">
+            <!-- Decorative Geometric Prism Lines -->
+            <svg class="absolute right-0 top-0 h-full w-1/2 opacity-15 pointer-events-none" viewBox="0 0 400 400" fill="none">
+              <polygon points="220,40 370,320 70,320" stroke="#ffffff" stroke-width="3" />
+              <line x1="0" y1="210" x2="145" y2="210" stroke="#ffffff" stroke-width="4" />
+              <polygon points="285,180 400,120 400,170" fill="#d95d1e" />
+              <polygon points="295,200 400,175 400,230" fill="#f59e0b" />
+              <polygon points="305,220 400,235 400,295" fill="#38bdf8" />
+            </svg>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 z-10">
+              <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-xs border border-white/15 px-4 py-2 rounded-xl">
+                <div class="w-8 h-8 rounded-lg bg-[#d95d1e] flex items-center justify-center font-extrabold text-white text-sm">UoY</div>
+                <div class="text-left">
+                  <div class="text-xs font-bold tracking-wider uppercase text-slate-200">University of York</div>
+                  <div class="text-[11px] text-[#f28c52] font-semibold">Europe Campus • CITY College</div>
+                </div>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full bg-[#d95d1e]/20 border border-[#d95d1e]/50 text-[#f8a170] text-xs font-bold tracking-widest uppercase">
+                CPS3524 • Week 8
+              </span>
+            </div>
+
+            <div class="my-auto py-8 z-10 max-w-3xl">
+              <p class="text-sm sm:text-base font-bold tracking-widest uppercase text-[#f28c52] mb-3">
+                Social Cognition and Behaviour
+              </p>
+              <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+                Communicating Information
+              </h1>
+              <div class="h-1.5 w-24 bg-[#d95d1e] rounded-full mb-6"></div>
+              <p class="text-lg sm:text-xl text-slate-200 font-medium">
+                Dr. Eleni Rachanioti
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-4 z-10">
+              <span>Complete Interactive Classroom &amp; Google Classroom Edition (45 Lecture Slides + 2 Checkpoints)</span>
+              <span class="font-mono text-slate-300">Slide 1</span>
+            </div>
+          </div>
+        `
+      },
+      // SLIDE 24: INTERACTIVE TIME TO CLIMB QUIZ 1 (Slides 1–23)
+      {
+        title: "Checkpoint 1: Time to Climb! (Slides 1–23)",
+        render: () => renderTimeToClimbSlide(1)
+      },
+
+      // SLIDE 25 (Orig 24): Cooperative Communication and Logic of Conversation
+      {
+        title: "Cooperative Communication & Logic of Conversation",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#173650] to-[#0b1926] text-white p-8 sm:p-16">
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 rounded-full bg-[#d95d1e] text-white text-xs font-bold uppercase tracking-wider">Part 3 • Pragmatics</span>
+              <span class="text-xs font-mono text-slate-400">Slide 25 (Orig. 24)</span>
+            </div>
+
+            <div class="my-auto max-w-3xl">
+              <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-3xl font-extrabold text-[#f28c52] mb-6">💬</div>
+              <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                Cooperative Communication &amp; Logic of Conversation
+              </h2>
+              <p class="text-slate-300 text-lg mt-4">
+                How speakers and listeners coordinate implicit rules to make everyday conversation intelligible, truthful, and relevant.
+              </p>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-white/10 pt-4 flex justify-between">
+              <span>CPS3524: Social Cognition and Behaviour</span>
+              <span>Next: Classic Emotion Communication Model</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 26 (Orig 25): The Classic Model of Communication (Emotion Encoding & Decoding)
+      {
+        title: "Classic Model of Emotional Communication (Shannon & Weaver, 1949)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Encoding &amp; Decoding Pipeline</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">The Classic Model of Communication (Shannon &amp; Weaver, 1949)</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 26 (Orig. 25)</span>
+            </div>
+
+            <div class="my-auto py-4 space-y-6">
+              <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center">
+                <!-- Sender Side -->
+                <div class="lg:col-span-5 p-5 rounded-2xl bg-[#0f2537] text-white shadow-md">
+                  <div class="text-xs font-bold uppercase tracking-wider text-[#f28c52] mb-3">Sender (Internal → External)</div>
+                  <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/15 w-full">
+                      <div class="text-xs text-slate-300">Internal State</div>
+                      <div class="font-bold text-sm mt-0.5">Emotion</div>
+                    </div>
+                    <span class="text-[#f28c52] font-bold">→</span>
+                    <div class="p-3 rounded-xl bg-[#d95d1e] text-white w-full">
+                      <div class="text-xs text-orange-100">Translation</div>
+                      <div class="font-bold text-sm mt-0.5">Encoding</div>
+                    </div>
+                    <span class="text-[#f28c52] font-bold">→</span>
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/15 w-full">
+                      <div class="text-xs text-slate-300">Behaviour</div>
+                      <div class="font-bold text-sm mt-0.5">Expression</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Channel Arrow -->
+                <div class="lg:col-span-1 flex flex-col items-center justify-center py-2">
+                  <div class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs">Signal</div>
+                  <div class="text-2xl font-bold text-[#d95d1e]">⟶</div>
+                </div>
+
+                <!-- Receiver Side -->
+                <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 shadow-xs">
+                  <div class="text-xs font-bold uppercase tracking-wider text-[#0f2537] mb-3">Receiver (External → Internal)</div>
+                  <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 w-full">
+                      <div class="text-xs text-slate-500">Detection</div>
+                      <div class="font-bold text-sm text-[#0f2537] mt-0.5">Perception</div>
+                    </div>
+                    <span class="text-[#d95d1e] font-bold">→</span>
+                    <div class="p-3 rounded-xl bg-[#0f2537] text-white w-full">
+                      <div class="text-xs text-slate-300">Interpretation</div>
+                      <div class="font-bold text-sm mt-0.5">Decoding</div>
+                    </div>
+                    <span class="text-[#d95d1e] font-bold">→</span>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 w-full">
+                      <div class="text-xs text-slate-500">Attribution</div>
+                      <div class="font-bold text-sm text-[#0f2537] mt-0.5">Judgement</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-orange-50 border border-orange-200 text-xs sm:text-sm text-slate-700">
+                <strong>Key Takeaway:</strong> Effective emotional communication requires both accurate <strong>encoding</strong> by the sender (translating feelings into clear verbal/non-verbal cues) and accurate <strong>decoding</strong> by the receiver.
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Grice's Maxims of Cooperative Communication</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 27 (Orig 26): Grice's Maxims of Cooperative Communication (1975)
+      {
+        title: "Grice's Maxims of Cooperative Communication (1975)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Cooperative Principle</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Grice’s Maxims of Cooperative Communication (1975)</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 27 (Orig. 26)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600">
+                According to <strong>Paul Grice (1975)</strong>, conversation relies on an implicit <em>Cooperative Principle</em> governed by four conversational maxims:
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">1</span>
+                    <h3 class="font-bold text-[#0f2537] text-base">Maxim of Quantity</h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">Make your contribution <strong>as informative as required</strong> for the current exchange—neither too little nor too much information.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">2</span>
+                    <h3 class="font-bold text-[#0f2537] text-base">Maxim of Quality</h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">Be <strong>truthful</strong>: do not say what you believe to be false, and do not say things for which you lack adequate evidence.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">3</span>
+                    <h3 class="font-bold text-[#0f2537] text-base">Maxim of Relation (Relevance)</h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">Be <strong>relevant</strong>: ensure your contribution connects meaningfully to the topic and goal of the ongoing conversation.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">4</span>
+                    <h3 class="font-bold text-[#0f2537] text-base">Maxim of Manner</h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">Be <strong>clear, brief, and orderly</strong>: avoid obscurity of expression and ambiguity.</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700">
+                <strong>Conversational Implicature:</strong> When a speaker overtly flouts a maxim (e.g., answering <em>“Is John a good student?”</em> with <em>“He has very neat handwriting”</em>), listeners infer hidden meaning!
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Importance of Emotional Communication</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 28 (Orig 27): The Importance of Emotional Communication
+      {
+        title: "The Importance of Emotional Communication",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Part 4 • Emotion in Social Interaction</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">The Importance of Emotional Communication</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 28 (Orig. 27)</span>
+            </div>
+
+            <div class="space-y-4 my-auto py-3">
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52]">Mead (1932)</span>
+                <p class="text-sm sm:text-base italic mt-1 leading-relaxed text-slate-100">
+                  “We do not simply have emotions inside our heads; emotional expressions act as social gestures that call out responses and adjustments in others.”
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-[#d95d1e]">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Parkinson (1995)</span>
+                <p class="text-sm sm:text-base text-slate-700 mt-1 leading-relaxed">
+                  Emotions are fundamentally <strong>interpersonal and communicative</strong>: emotional displays function as social claims and negotiations within relationships rather than mere private symptoms.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-orange-50 border-l-4 border-[#0f2537]">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0f2537]">Kemper (1978)</span>
+                <p class="text-sm sm:text-base text-slate-700 mt-1 leading-relaxed">
+                  A vast majority of human emotions arise directly from <strong>real, anticipated, imagined, or recollected outcomes of social relationships</strong> (power and status dynamics).
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Intentional vs. Unintentional Communication</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 29 (Orig 28): Defining Emotional Communication: Intentional or Unintentional?
+      {
+        title: "Defining Emotional Communication: Intentional or Unintentional?",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Conceptual Debate</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Defining Emotional Communication: Intentional or Unintentional?</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 29 (Orig. 28)</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-md bg-[#0f2537] text-white text-xs font-bold">Strict / Intentional View</span>
+                  <h3 class="text-lg font-bold text-[#0f2537] mt-3 mb-2">Requires Conscious Intent</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Some theorists argue that true communication only occurs when a sender <strong>intentionally</strong> transmits a symbolic message to a receiver (e.g., deliberately smiling to welcome a guest).
+                  </p>
+                </div>
+                <div class="mt-4 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">
+                  <strong>Limitation:</strong> Excludes spontaneous blushing, trembling, or tears that strongly inform observers!
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-orange-50/80 border border-orange-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-md bg-[#d95d1e] text-white text-xs font-bold">Hewstone (1988); Breger &amp; Bradac (1982)</span>
+                  <h3 class="text-lg font-bold text-[#0f2537] mt-3 mb-2">Broader Interactional View</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Emotional communication encompasses <strong>both intentional displays and unintentional affective leakage</strong> whenever behaviour alters the beliefs, feelings, or actions of another person.
+                  </p>
+                </div>
+                <div class="mt-4 p-3 rounded-xl bg-white border border-orange-200 text-xs text-slate-700">
+                  <strong>Example:</strong> Trying to hide anxiety during a presentation while a shaky voice unintentionally communicates nervousness.
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: The Impossibility of Not Communicating</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 30 (Orig 29): The Impossibility of Not Communicating
+      {
+        title: "The Impossibility of Not Communicating (Watzlawick et al., 1967)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Pragmatics of Human Communication</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">The Impossibility of Not Communicating</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 30 (Orig. 29)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-5">
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52]">Watzlawick, Beavin &amp; Jackson (1967) — First Axiom</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold mt-1">
+                  “One cannot not communicate.”
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                  Behaviour has no opposite—there is no such thing as non-behaviour. Activity or inactivity, words or silence all have message value and influence others.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-lg bg-[#d95d1e] text-white font-bold flex items-center justify-center text-xs">1</span>
+                    <h4 class="font-bold text-[#0f2537] text-base">Behavioural Elements</h4>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Observable actions, posture, silence, gaze avoidance, or physical withdrawal (e.g., staring out an airplane window with headphones on).
+                  </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-orange-50 border border-orange-200">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-lg bg-[#0f2537] text-white font-bold flex items-center justify-center text-xs">2</span>
+                    <h4 class="font-bold text-[#0f2537] text-base">Meaning Structures</h4>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    The interpretive frameworks receivers apply to decode those behaviours (e.g., interpreting silence as <em>“I do not want to talk right now”</em> or <em>“I am angry”</em>).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Emotional Contagion vs. Empathy</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 31 (Orig 30): Emotional Contagion vs. Empathy
+      {
+        title: "Emotional Contagion vs. Empathy",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Affective Transmission</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">Emotional Contagion</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 31 (Orig. 30)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">Hatfield, Cacioppo &amp; Rapson (1994)</span>
+                <h3 class="text-lg font-bold text-[#0f2537] mt-2 mb-1">What is Emotional Contagion?</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  The tendency to <strong>automatically mimic and synchronize</strong> facial expressions, vocalizations, postures, and movements with those of another person and, consequently, to <strong>converge emotionally</strong> (“catching” another’s mood).
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-400">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase tracking-wider">⚠️ Critical Distinction: IT IS NOT EMPATHY!</span>
+                  <span class="text-xs font-semibold text-rose-900">Eisenberg &amp; Miller (1987)</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs sm:text-sm">
+                  <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                    <strong class="text-[#0f2537] block mb-1">Emotional Contagion:</strong>
+                    Automatic, primitive, largely unconscious physiological/motor mimicry without maintaining a clear self–other boundary.
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                    <strong class="text-[#0f2537] block mb-1">Empathy (Eisenberg &amp; Miller, 1987):</strong>
+                    An affective response stemming from the <strong>apprehension or comprehension of another’s emotional state</strong>—feeling <em>for</em> or <em>with</em> someone while knowing the emotion originates in them.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Emotional Contagion in Children</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 32 (Orig 31): Emotional Contagion in Children
+      {
+        title: "Emotional Contagion in Children",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Developmental Evidence</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">Emotional Contagion in Children</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 32 (Orig. 31)</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-md bg-[#0f2537] text-white text-xs font-bold">Downey &amp; Coyne (1990)</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-2">Children of Depressed Parents</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Children raised by depressed caregivers frequently absorb and mirror parental flat affect, sadness, and helplessness—demonstrating heightened vulnerability to emotional dysregulation and internalizing symptoms through chronic affective contagion.
+                  </p>
+                </div>
+                <div class="mt-4 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">
+                  <strong>Mechanism:</strong> Repeated exposure to muted vocal prosody and withdrawn facial expressions shapes the child's own emotional baseline.
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-orange-50/80 border border-orange-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded-md bg-[#d95d1e] text-white text-xs font-bold">Cummings (1987)</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-2">Exposure to Background Anger</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Even when anger is <strong>not directed at them</strong>, young children witnessing hostile adult arguments exhibit immediate physiological distress, freezing, aggression toward peers, or emotional withdrawal.
+                  </p>
+                </div>
+                <div class="mt-4 p-3 rounded-xl bg-white border border-orange-200 text-xs text-slate-700">
+                  <strong>Key Insight:</strong> Emotional climates in a room directly infect bystanders long before complex cognitive appraisal develops.
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Emotional Contagion in Adults</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 33 (Orig 32): Emotional Contagion in Adults & Countertransference
+      {
+        title: "Emotional Contagion in Adults & Countertransference",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Clinical &amp; Interpersonal Contexts</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">Emotional Contagion in Adults</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 33 (Orig. 32)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">Jung (1968)</span>
+                <p class="text-xs sm:text-sm text-slate-700 mt-2">
+                  Carl Jung observed that emotions are highly contagious in therapeutic and everyday encounters: a clinician or listener can unconsciously “catch” a client’s anxiety, despair, or anger through <strong>countertransference</strong>.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-lg text-[#f28c52]">Two Forms of Identification (Tansey &amp; Burke, 1989)</h3>
+                  <span class="text-xs bg-white/10 px-2.5 py-1 rounded">Countertransference</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                  <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                    <h4 class="font-bold text-amber-300 mb-1">1. Concordant Identification</h4>
+                    <p class="text-slate-200">
+                      The listener/therapist feels the <strong>same emotion</strong> that the speaker is currently experiencing (e.g., feeling the client’s own helplessness or grief).
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                    <h4 class="font-bold text-sky-300 mb-1">2. Complementary Identification</h4>
+                    <p class="text-slate-200">
+                      The listener/therapist feels the emotion of a <strong>significant other in the speaker’s life</strong> (e.g., feeling defensive or punitive toward a hostile client, mirroring the client’s critical parent).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: The Duchenne Smile</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 34 (Orig 33): The Duchenne Smile: Genuine or Polite?
+      {
+        title: "The Duchenne Smile: Genuine or Polite?",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Facial Anatomy &amp; Authenticity</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">The Duchenne Smile: Genuine or Polite?</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 34 (Orig. 33)</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-3">
+              <div class="lg:col-span-7 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600">
+                  Named after French neurologist <strong>Guillaume Duchenne de Boulogne</strong>, facial expression research distinguishes two fundamentally different smiles:
+                </p>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="font-extrabold text-emerald-950 text-base">1. Genuine (Duchenne) Smile</h3>
+                    <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">Involuntary</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Engages <strong>two muscle groups</strong>: the <em>zygomaticus major</em> (raises lip corners) <strong>AND</strong> the <em>orbicularis oculi</em> (raises cheeks and creates “crow’s feet” wrinkles around the eyes). Very difficult to fake voluntarily!
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="font-bold text-[#0f2537] text-base">2. Polite / Social (Non-Duchenne) Smile</h3>
+                    <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-xs font-bold">Voluntary</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Engages <strong>only the mouth</strong> (<em>zygomaticus major</em>) to pull up the corners of the lips while the eyes remain unengaged and smooth.
+                  </p>
+                </div>
+              </div>
+
+              <!-- SVG Comparison Diagram -->
+              <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                <div class="p-4 rounded-2xl bg-emerald-900 text-white text-center flex flex-col items-center">
+                  <svg class="w-28 h-28 mb-2" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="50" fill="#fde68a" stroke="#10b981" stroke-width="3"/>
+                    <!-- Happy Duchenne Eyes + Crow's feet -->
+                    <path d="M35 48 Q43 40 51 48" stroke="#0f2537" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M69 48 Q77 40 85 48" stroke="#0f2537" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M27 45 L32 48 M27 51 L32 50" stroke="#d95d1e" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M93 45 L88 48 M93 51 L88 50" stroke="#d95d1e" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Broad Smile -->
+                    <path d="M36 70 Q60 94 84 70" stroke="#0f2537" stroke-width="3.5" stroke-linecap="round"/>
+                  </svg>
+                  <div class="font-bold text-xs text-emerald-300">Duchenne Smile</div>
+                  <div class="text-[11px] text-slate-300 mt-1">Mouth + Orbicularis Oculi</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-800 text-white text-center flex flex-col items-center">
+                  <svg class="w-28 h-28 mb-2" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="50" fill="#fde68a" stroke="#94a3b8" stroke-width="3"/>
+                    <!-- Neutral Flat Eyes -->
+                    <circle cx="43" cy="47" r="4" fill="#0f2537"/>
+                    <circle cx="77" cy="47" r="4" fill="#0f2537"/>
+                    <!-- Mouth-only Smile -->
+                    <path d="M38 72 Q60 88 82 72" stroke="#0f2537" stroke-width="3.5" stroke-linecap="round"/>
+                  </svg>
+                  <div class="font-bold text-xs text-slate-200">Polite Smile</div>
+                  <div class="text-[11px] text-slate-400 mt-1">Mouth Only (Eyes Neutral)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Keltner &amp; Bonanno (1997) Bereavement Study</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 35 (Orig 34): A Study of Laughter and Dissociation During Bereavement
+      {
+        title: "Laughter & Dissociation During Bereavement (Keltner & Bonanno, 1997)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Empirical Study</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Laughter &amp; Dissociation During Bereavement</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 35 (Orig. 34)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <div class="p-4 rounded-xl bg-slate-100 border border-slate-200">
+                <span class="font-bold text-[#0f2537] text-sm">Keltner &amp; Bonanno (1997):</span>
+                <span class="text-xs sm:text-sm text-slate-700"> Videotaped interviews with adults 6 months after the death of their spouse, coding genuine <strong>Duchenne laughter</strong> vs. <strong>non-Duchenne (polite) laughter</strong>.</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300">
+                  <h3 class="font-bold text-emerald-950 text-base mb-2">Duchenne Laughter (Genuine Positive Affect)</h3>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                    <li>• Linked to <strong>reduced anger and distress</strong> and greater positive emotions.</li>
+                    <li>• Associated with <strong>adaptive dissociation</strong> from grief (healthy temporary distance from pain).</li>
+                    <li>• Evoked warmer, more supportive responses from observers—predicting better long-term bereavement recovery.</li>
+                  </ul>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <h3 class="font-bold text-[#0f2537] text-base mb-2">Non-Duchenne Laughter (Polite / Social Mask)</h3>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                    <li>• Did <strong>not</strong> correlate with reduced grief or distress.</li>
+                    <li>• Functioned primarily as a social obligation to smooth awkward conversational moments rather than genuine emotional relief.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Comprehensive Analysis of Social Interaction</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 36 (Orig 35): Communication — Comprehensive Analysis of Social Interaction
+      {
+        title: "Communication: Comprehensive Analysis of Social Interaction",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Integrative Framework</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Communication: Comprehensive Analysis of Social Interaction</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 36 (Orig. 35)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-[#0f2537] text-white flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-xs font-bold uppercase">Dimension 1</span>
+                  <h3 class="text-xl font-bold mt-3 mb-2">Behaviour</h3>
+                  <p class="text-sm text-slate-200 leading-relaxed">
+                    The observable verbal utterances, tone of voice, facial movements, and physiological reactions displayed during an interaction.
+                  </p>
+                </div>
+                <div class="text-xs text-slate-400 mt-4">What is physically said and done</div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold uppercase">Dimension 2</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-2">Meaning</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    The subjective significance, relational history, and shared or conflicting interpretations partners assign to those behaviours.
+                  </p>
+                </div>
+                <div class="text-xs text-slate-500 mt-4">How each partner decodes the message</div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold uppercase">Dimension 3</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-2">Naïve Analysis of Action</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Everyday causal attributions (Heider): inferring <em>why</em> the partner acted that way (internal disposition/intent vs. external situation).
+                  </p>
+                </div>
+                <div class="text-xs text-[#d95d1e] font-semibold mt-4">Crucial in marital satisfaction!</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Research on Happy &amp; Unhappy Couples</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 37 (Orig 36): The Evidence: Research on Happy and Unhappy Couples
+      {
+        title: "Research on Happy & Unhappy Couples (Gottman et al.)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Part 5 • Marital Relationships</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">The Evidence: Happy and Unhappy Couples</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 37 (Orig. 36)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600">
+                <strong>Gottman (1979)</strong> and <strong>Gottman, Markman &amp; Notarius (1977)</strong> studied distressed vs. non-distressed couples and found differences in <strong>both encoding (sending) and decoding (interpreting)</strong>:
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <h3 class="font-bold text-[#0f2537] text-base mb-2">1. Encoding Differences (Sending)</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Unhappy couples emit more negative non-verbal cues (eye-rolling, hostile tone, coldness) and engage in <strong>negative affect reciprocity</strong> (responding to negativity with immediate negativity).
+                  </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200">
+                  <h3 class="font-bold text-rose-950 text-base mb-2">2. Decoding Differences (Interpreting)</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Even when partners send <strong>neutral or ambiguous</strong> messages, unhappy spouses decode them far more negatively than neutral observers do!
+                  </p>
+                </div>
+              </div>
+
+              <!-- Classic Sigh Example -->
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52]">Classic Example: Decoding a Sigh</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2.5 text-xs sm:text-sm">
+                  <div class="p-3 rounded-xl bg-white/10">
+                    <strong class="text-emerald-300">Happy Couple:</strong><br/>
+                    Partner sighs → Decoded charitably as <em>“They must be tired after a long day at work.”</em>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white/10">
+                    <strong class="text-rose-300">Unhappy Couple:</strong><br/>
+                    Partner sighs → Decoded defensively as <em>“They are disgusted with me and dismissing what I say.”</em>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Affect Procedure Aims (Gottman &amp; Levenson, 1983)</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 38 (Orig 37): Affect Procedure in Interpersonal Interaction — Aims
+      {
+        title: "Affect Procedure in Interpersonal Interaction — Aims",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Gottman &amp; Levenson (1983)</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Affect Procedure in Interpersonal Interaction: Aims</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 38 (Orig. 37)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-11 h-11 rounded-xl bg-[#0f2537] text-white font-bold flex items-center justify-center mb-3">1</div>
+                <h3 class="font-bold text-[#0f2537] text-base mb-2">Capture Continuous Subjective Affect</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  Obtain a moment-by-moment self-report of how positive or negative each spouse actually felt during a real marital conversation—without interrupting the conversation itself.
+                </p>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-11 h-11 rounded-xl bg-[#d95d1e] text-white font-bold flex items-center justify-center mb-3">2</div>
+                <h3 class="font-bold text-[#0f2537] text-base mb-2">Link Subjective Feeling &amp; Physiology</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  Examine whether <strong>Autonomic Nervous System (ANS)</strong> arousal (heart rate, skin conductance, pulse transit time) during video recall mirrors physiological arousal during the live interaction.
+                </p>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-[#0f2537] text-white">
+                <div class="w-11 h-11 rounded-xl bg-[#d95d1e] text-white font-bold flex items-center justify-center mb-3">3</div>
+                <h3 class="font-bold text-[#f28c52] text-base mb-2">Compare Insider vs. Outsider Perspectives</h3>
+                <p class="text-xs sm:text-sm text-slate-200">
+                  Test how spouses’ own internal emotional ratings compare with objective behavioural coding by trained observers—and how discrepancies predict marital distress.
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Affect Procedure Method &amp; Findings</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 39 (Orig 38): Affect Procedure — Method & Findings
+      {
+        title: "Affect Procedure — Method & Findings (Gottman & Levenson, 1983)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Gottman &amp; Levenson (1983)</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Affect Procedure: Method &amp; Key Findings</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 39 (Orig. 38)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <!-- Timeline of Lab Session -->
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-bold uppercase text-[#0f2537] mb-2.5">Lab Procedure (Pre-assessed with Marital Adjustment Test)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
+                  <div class="p-3 rounded-xl bg-white border border-slate-200">
+                    <div class="font-bold text-[#d95d1e]">1. 5 mins</div>
+                    <div class="text-slate-700 mt-0.5">Baseline Silence</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#0f2537] text-white">
+                    <div class="font-bold text-[#f28c52]">2. 15 mins</div>
+                    <div class="mt-0.5">Events of the Day Chat</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white border border-slate-200">
+                    <div class="font-bold text-[#d95d1e]">3. 5 mins</div>
+                    <div class="text-slate-700 mt-0.5">Silence Before Conflict</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-rose-700 text-white">
+                    <div class="font-bold text-amber-200">4. 15 mins</div>
+                    <div class="mt-0.5">Problem / Conflict Discussion</div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 mt-2.5">
+                  <strong>Video Recall Session:</strong> Spouses separately watched the video and turned a <strong>rating dial</strong> (Very Negative to Very Positive) while physiological ANS signals were recorded.
+                </p>
+              </div>
+
+              <!-- Key Findings -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300">
+                  <h3 class="font-bold text-emerald-950 text-sm sm:text-base mb-1">1. Physiological Reliving</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Watching the video replay reproduced the <strong>same Autonomic Nervous System (ANS) arousal patterns</strong> (heart rate, sweat) experienced during the original live interaction!
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+                  <h3 class="font-bold text-[#0f2537] text-sm sm:text-base mb-1">2. Insiders vs. Outsiders</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Unhappy couples rated their interactions far more negatively than outside observers did—revealing how negative relationship schemas bias subjective emotional decoding.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Non-verbal Accuracy in Married Couples</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 40 (Orig 39): Non-verbal Communication Accuracy in Married Couples
+      {
+        title: "Non-verbal Communication Accuracy in Married Couples (Sabatelli et al., 1982)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Sabatelli, Buck &amp; Drury (1982)</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Non-verbal Communication Accuracy in Married Couples</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 40 (Orig. 39)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600">
+                <strong>Sabatelli, Buck &amp; Drury (1982)</strong> tested how accurately spouses decode each other’s spontaneous facial expressions when viewing emotionally evocative slides:
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="text-2xl mb-2">⏳</div>
+                  <h3 class="font-bold text-[#0f2537] text-base mb-1">1. Time Does Not Automatically Help</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Length of marriage did <strong>not</strong> improve non-verbal decoding accuracy—couples married for many years were no better at reading each other than newlyweds.
+                  </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="text-2xl mb-2">⚖️</div>
+                  <h3 class="font-bold text-[#0f2537] text-base mb-1">2. No Assortative Matching</h3>
+                  <p class="text-xs sm:text-sm text-slate-700">
+                    Good encoders did not necessarily marry good decoders—spouses showed no significant correlation in their non-verbal sending or receiving skill levels.
+                  </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                  <div class="text-2xl mb-2">📡</div>
+                  <h3 class="font-bold text-[#f28c52] text-base mb-1">3. Sender Expressivity Matters Most</h3>
+                  <p class="text-xs sm:text-sm text-slate-200">
+                    Communication accuracy depended primarily on how <strong>expressive the sender</strong> was, and wives were generally better decoders of their husbands than husbands were of their wives.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Summary Part 1</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 41 (Orig 40): To Sum Up! (Part 1)
+      {
+        title: "To Sum Up! (Part 1: Communicability, Shared Info & Grice)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Lecture Synthesis • 1 of 2</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">To Sum Up!</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 41 (Orig. 40)</span>
+            </div>
+
+            <div class="space-y-4 my-auto py-3">
+              <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-[#0f2537]">
+                <h3 class="font-bold text-[#0f2537] text-base mb-1">1. Communicability Shapes Social Stereotypes</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  Stereotypes are maintained through social discourse: simple, frequent, and stereotype-consistent traits survive serial reproduction chains (Schaller et al., 2002; Kashima, 2000).
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-[#d95d1e]">
+                <h3 class="font-bold text-[#0f2537] text-base mb-1">2. Shared Information Advantage</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  In group discussions, people favour already shared information over unique unshared facts for both social desirability and epistemic social validation (Wittenbaum &amp; Park, 2004).
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <h3 class="font-bold text-[#f28c52] text-base mb-1">3. Cooperative Conversation &amp; Common Ground</h3>
+                <p class="text-xs sm:text-sm text-slate-200">
+                  Effective communication relies on common ground (Clark, 1985) and Grice’s four maxims (Quantity, Quality, Relation, Manner), alongside continuous verbal and non-verbal emotional decoding.
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Summary Part 2 (Language Abstraction)</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 42 (Orig 41): To Sum Up! (Part 2: Diagnosticity, Abstraction & LIB)
+      {
+        title: "To Sum Up! (Part 2: Question-to-Answer & Linguistic Intergroup Bias)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Lecture Synthesis • 2 of 2</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">To Sum Up! Language &amp; Intergroup Bias</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 42 (Orig. 41)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">1. Diagnosticity</span>
+                <h3 class="font-bold text-[#0f2537] text-base mt-3 mb-2">From Question to Answer</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  How questions are framed guides what information is retrieved and communicated—leading questions elicit hypothesis-confirming answers.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">2. Abstraction</span>
+                <h3 class="font-bold text-[#0f2537] text-base mt-3 mb-2">Abstract vs. Concrete Language</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  <strong>Concrete verbs</strong> (<em>“hit”</em>) imply a single, situation-specific event; <strong>abstract adjectives</strong> (<em>“aggressive”</em>) imply a stable, enduring personality trait.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">3. Maass et al. (1989)</span>
+                <h3 class="font-bold text-[#f28c52] text-base mt-3 mb-2">Linguistic Intergroup Bias</h3>
+                <p class="text-xs sm:text-sm text-slate-200">
+                  People subtly perpetuate stereotypes through word abstraction: describing <strong>desirable in-group</strong> and <strong>undesirable out-group</strong> acts abstractly, while keeping exceptions concrete!
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Small Group Discussion</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 43 (Orig 42): Small Group Discussion!
+      {
+        title: "Small Group Discussion! (10-Minute Rivalry Exercise)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Interactive Group Activity</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">Small Group Discussion!</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs border border-amber-300">⏱ 10 Minutes • Slide 43 (Orig. 42)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-[#0f2537] text-white flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded bg-[#d95d1e] text-xs font-bold uppercase">Task</span>
+                  <h3 class="text-xl font-bold mt-3 mb-3">Compare Two Rival Groups</h3>
+                  <p class="text-sm text-slate-200 leading-relaxed mb-4">
+                    In small groups (3–4 students), choose two familiar rival groups (e.g., rival football teams, two universities, or two academic majors).
+                  </p>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+                    <li>1. Describe a <strong>positive behaviour</strong> and a <strong>negative behaviour</strong> performed by your <strong>in-group</strong>.</li>
+                    <li>2. Describe the exact same <strong>positive</strong> and <strong>negative</strong> behaviours performed by the <strong>out-group</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded bg-[#0f2537] text-white text-xs font-bold uppercase">Debrief Question</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-3">Notice Your Word Choice!</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                    Did you use <strong>concrete action verbs</strong> (describing a one-off event) or <strong>abstract adjectives/traits</strong> (implying permanent character)?
+                  </p>
+                  <textarea rows="3" placeholder="Optional group notes: e.g., In-group helped = 'generous', Out-group helped = 'handed over the ball'..." class="w-full p-3 rounded-xl border border-orange-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-[#d95d1e]"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Worked Example (LCM &amp; LIB)</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 44 (Orig 43): Small Group Discussion: An Example (LCM & LIB)
+      {
+        title: "Linguistic Category Model & Intergroup Bias (Semin & Fiedler, 1988; Maass et al., 1989)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Semin &amp; Fiedler (1988); Maass et al. (1989)</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Small Group Discussion: Linguistic Intergroup Bias</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 44 (Orig. 43)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600">
+                Using the <strong>Linguistic Category Model (Semin &amp; Fiedler, 1988)</strong>, <strong>Maass et al. (1989)</strong> showed that language abstraction systematically protects in-group stereotypes:
+              </p>
+
+              <!-- 2x2 LIB Table -->
+              <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-[#0f2537] text-white">
+                      <th class="p-3.5 font-bold">Actor Group</th>
+                      <th class="p-3.5 font-bold text-emerald-300">Positive Behaviour (e.g., Helping)</th>
+                      <th class="p-3.5 font-bold text-rose-300">Negative Behaviour (e.g., Littering / Pushing)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-4 font-extrabold text-[#0f2537] bg-slate-50">In-Group<br/><span class="text-xs font-normal text-slate-500">(Our Team / Group)</span></td>
+                      <td class="p-4 bg-emerald-50/60">
+                        <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-bold uppercase">Abstract (Adjective)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“She is <u>generous and helpful</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Implies an enduring, stable positive trait.</p>
+                      </td>
+                      <td class="p-4">
+                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[11px] font-bold uppercase">Concrete (Action Verb)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“He <u>dropped a wrapper on the floor</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Framed as an isolated, situational accident.</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-4 font-extrabold text-[#0f2537] bg-slate-50">Out-Group<br/><span class="text-xs font-normal text-slate-500">(Rival Team / Group)</span></td>
+                      <td class="p-4">
+                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[11px] font-bold uppercase">Concrete (Action Verb)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“She <u>opened the door for someone</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Framed as a one-off exception, not character.</p>
+                      </td>
+                      <td class="p-4 bg-rose-50/60">
+                        <span class="px-2 py-0.5 rounded bg-rose-700 text-white text-[11px] font-bold uppercase">Abstract (Adjective)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“He is <u>inconsiderate and sloppy</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Implies an enduring, stable negative trait.</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Questions &amp; Thank You</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 45 (Orig 44): Any questions? Thank you!
+      {
+        title: "Any Questions? Thank You!",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#16354f] to-[#0c1d2c] text-white p-8 sm:p-16 relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-[#d95d1e] text-white text-xs font-bold uppercase tracking-wider">CPS3524 • Week 8</span>
+              <span class="text-xs font-mono text-slate-400">Slide 45 (Orig. 44)</span>
+            </div>
+
+            <div class="my-auto text-center max-w-2xl mx-auto z-10">
+              <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-white/10 border border-white/15 text-4xl mb-6">💡</div>
+              <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
+                Any questions?
+              </h2>
+              <p class="text-2xl sm:text-3xl font-bold text-[#f28c52] mb-6">
+                Thank you!
+              </p>
+              <p class="text-sm sm:text-base text-slate-300">
+                Dr. Eleni Rachanioti • University of York Europe Campus, CITY College
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-4 z-10">
+              <span>Social Cognition and Behaviour</span>
+              <span>Next: Academic References &amp; Final Quiz</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 46 (Orig 45): References
+      {
+        title: "References (All 11 Academic Sources)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Bibliography</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">References</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 46 (Orig. 45)</span>
+            </div>
+
+            <div class="my-auto py-2 overflow-y-auto max-h-[430px] pr-2">
+              <ol class="space-y-2 text-[11px] sm:text-xs text-slate-700 leading-relaxed list-decimal pl-5">
+                <li><strong>Bartlett, F. C. (1932).</strong> <em>Remembering: A study in experimental and social psychology.</em> Cambridge University Press.</li>
+                <li><strong>Clark, H. H. (1985).</strong> Language use and language users. In G. Lindzey &amp; E. Aronson (Eds.), <em>Handbook of social psychology</em> (3rd ed., Vol. 2, pp. 179–231). Random House.</li>
+                <li><strong>Fraser, C. (1978).</strong> Communication in interaction. In H. Tajfel &amp; C. Fraser (Eds.), <em>Introducing social psychology</em> (pp. 126–150). Penguin.</li>
+                <li><strong>Gottman, J. M., &amp; Levenson, R. W. (1983).</strong> Marital interaction: Physiological linkage and affective exchange. <em>Journal of Personality and Social Psychology, 45</em>(3), 587–597.</li>
+                <li><strong>Grice, H. P. (1975).</strong> Logic and conversation. In P. Cole &amp; J. L. Morgan (Eds.), <em>Syntax and semantics: Vol. 3. Speech acts</em> (pp. 41–58). Academic Press.</li>
+                <li><strong>Hatfield, E., Cacioppo, J. T., &amp; Rapson, R. L. (1994).</strong> <em>Emotional contagion.</em> Cambridge University Press.</li>
+                <li><strong>Kashima, Y. (2000).</strong> Maintaining cultural stereotypes in the serial reproduction of narratives. <em>Personality and Social Psychology Bulletin, 26</em>(5), 594–604.</li>
+                <li><strong>Keltner, D., &amp; Bonanno, G. A. (1997).</strong> A study of laughter and dissociation: Distinct correlates of laughter and smiling during bereavement. <em>Journal of Personality and Social Psychology, 73</em>(4), 687–702.</li>
+                <li><strong>Maass, A., Salvi, D., Arcuri, L., &amp; Semin, G. R. (1989).</strong> Language use in intergroup contexts: The linguistic intergroup bias. <em>Journal of Personality and Social Psychology, 57</em>(6), 981–993.</li>
+                <li><strong>Schaller, M., Conway, L. G., III, &amp; Tanchuk, T. L. (2002).</strong> Selective pressures on the once and future contents of ethnic stereotypes: Effects of the communicability of traits. <em>Journal of Personality and Social Psychology, 82</em>(6), 861–877.</li>
+                <li><strong>Wittenbaum, G. M., &amp; Park, E. S. (2004).</strong> The collective preference for shared information. <em>Current Directions in Psychological Science, 10</em>(2), 70–73.</li>
+              </ol>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between items-center">
+              <span>CPS3524 • Communicating Information</span>
+              <button onclick="nextSlide()" class="font-bold text-[#d95d1e] hover:underline">Proceed to Slide 41: Spot the Genuine Smile &amp; Emotion Decoder →</button>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 41: INTERACTIVE SPOT THE GENUINE SMILE & EMOTION DECODER (Covers Original Slides 25–39)
+      {
+        title: "Spot the Genuine Smile & Emotion Decoder (Slides 25–39)",
+        render: () => renderSmileDecoderSlide()
+      },
+
+      // SLIDE 42 (Orig 40): To Sum Up! (Part 1)
+      {
+        title: "To Sum Up! (Orig. Slide 40: Communicability, Shared Info & Grice)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Lecture Synthesis • 1 of 2</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">To Sum Up!</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 42 (Orig. 40)</span>
+            </div>
+
+            <div class="space-y-4 my-auto py-3">
+              <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-[#0f2537]">
+                <h3 class="font-bold text-[#0f2537] text-base mb-1">1. Communicability Shapes Social Stereotypes</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  Stereotypes are maintained through social discourse: simple, frequent, and stereotype-consistent traits survive serial reproduction chains (Schaller et al., 2002; Kashima, 2000).
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border-l-4 border-[#d95d1e]">
+                <h3 class="font-bold text-[#0f2537] text-base mb-1">2. Shared Information Advantage</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  In group discussions, people favour already shared information over unique unshared facts for both social desirability and epistemic social validation (Wittenbaum &amp; Park, 2004).
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <h3 class="font-bold text-[#f28c52] text-base mb-1">3. Cooperative Conversation &amp; Common Ground</h3>
+                <p class="text-xs sm:text-sm text-slate-200">
+                  Effective communication relies on common ground (Clark, 1985) and Grice’s four maxims (Quantity, Quality, Relation, Manner), alongside continuous verbal and non-verbal emotional decoding.
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Summary Part 2 (Language Abstraction)</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 43 (Orig 41): To Sum Up! (Part 2: Diagnosticity, Abstraction & LIB)
+      {
+        title: "To Sum Up! (Orig. Slide 41: Question-to-Answer & Linguistic Intergroup Bias)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Lecture Synthesis • 2 of 2</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">To Sum Up! Language &amp; Intergroup Bias</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 43 (Orig. 41)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">1. Diagnosticity</span>
+                <h3 class="font-bold text-[#0f2537] text-base mt-3 mb-2">From Question to Answer</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  How questions are framed guides what information is retrieved and communicated—leading questions elicit hypothesis-confirming answers.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">2. Abstraction</span>
+                <h3 class="font-bold text-[#0f2537] text-base mt-3 mb-2">Abstract vs. Concrete Language</h3>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  <strong>Concrete verbs</strong> (<em>“hit”</em>) imply a single, situation-specific event; <strong>abstract adjectives</strong> (<em>“aggressive”</em>) imply a stable, enduring personality trait.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
+                <span class="px-2.5 py-0.5 rounded bg-[#d95d1e] text-white text-xs font-bold">3. Maass et al. (1989)</span>
+                <h3 class="font-bold text-[#f28c52] text-base mt-3 mb-2">Linguistic Intergroup Bias</h3>
+                <p class="text-xs sm:text-sm text-slate-200">
+                  People subtly perpetuate stereotypes through word abstraction: describing <strong>desirable in-group</strong> and <strong>undesirable out-group</strong> acts abstractly, while keeping exceptions concrete!
+                </p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Small Group Discussion</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 44 (Orig 42): Small Group Discussion!
+      {
+        title: "Small Group Discussion! (Orig. Slide 42: 10-Minute Rivalry Exercise)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Interactive Group Activity</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">Small Group Discussion!</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs border border-amber-300">⏱ 10 Minutes • Slide 44 (Orig. 42)</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-4">
+              <div class="p-6 rounded-2xl bg-[#0f2537] text-white flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded bg-[#d95d1e] text-xs font-bold uppercase">Task</span>
+                  <h3 class="text-xl font-bold mt-3 mb-3">Compare Two Rival Groups</h3>
+                  <p class="text-sm text-slate-200 leading-relaxed mb-4">
+                    In small groups (3–4 students), choose two familiar rival groups (e.g., rival football teams, two universities, or two academic majors).
+                  </p>
+                  <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+                    <li>1. Describe a <strong>positive behaviour</strong> and a <strong>negative behaviour</strong> performed by your <strong>in-group</strong>.</li>
+                    <li>2. Describe the exact same <strong>positive</strong> and <strong>negative</strong> behaviours performed by the <strong>out-group</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col justify-between">
+                <div>
+                  <span class="px-2.5 py-1 rounded bg-[#0f2537] text-white text-xs font-bold uppercase">Debrief Question</span>
+                  <h3 class="text-xl font-bold text-[#0f2537] mt-3 mb-3">Notice Your Word Choice!</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                    Did you use <strong>concrete action verbs</strong> (describing a one-off event) or <strong>abstract adjectives/traits</strong> (implying permanent character)?
+                  </p>
+                  <textarea rows="3" placeholder="Optional group notes: e.g., In-group helped = 'generous', Out-group helped = 'handed over the ball'..." class="w-full p-3 rounded-xl border border-orange-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-[#d95d1e]"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Worked Example (LCM &amp; LIB)</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 45 (Orig 43): Small Group Discussion: An Example (LCM & LIB)
+      {
+        title: "Small Group Discussion: An Example (Orig. Slide 43: LCM & LIB)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Semin &amp; Fiedler (1988); Maass et al. (1989)</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-[#0f2537]">Small Group Discussion: Linguistic Intergroup Bias</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 45 (Orig. 43)</span>
+            </div>
+
+            <div class="my-auto py-3 space-y-4">
+              <p class="text-xs sm:text-sm text-slate-600">
+                Using the <strong>Linguistic Category Model (Semin &amp; Fiedler, 1988)</strong>, <strong>Maass et al. (1989)</strong> showed that language abstraction systematically protects in-group stereotypes:
+              </p>
+
+              <!-- 2x2 LIB Table -->
+              <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-[#0f2537] text-white">
+                      <th class="p-3.5 font-bold">Actor Group</th>
+                      <th class="p-3.5 font-bold text-emerald-300">Positive Behaviour (e.g., Helping)</th>
+                      <th class="p-3.5 font-bold text-rose-300">Negative Behaviour (e.g., Littering / Pushing)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    <tr>
+                      <td class="p-4 font-extrabold text-[#0f2537] bg-slate-50">In-Group<br/><span class="text-xs font-normal text-slate-500">(Our Team / Group)</span></td>
+                      <td class="p-4 bg-emerald-50/60">
+                        <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-bold uppercase">Abstract (Adjective)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“She is <u>generous and helpful</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Implies an enduring, stable positive trait.</p>
+                      </td>
+                      <td class="p-4">
+                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[11px] font-bold uppercase">Concrete (Action Verb)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“He <u>dropped a wrapper on the floor</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Framed as an isolated, situational accident.</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-4 font-extrabold text-[#0f2537] bg-slate-50">Out-Group<br/><span class="text-xs font-normal text-slate-500">(Rival Team / Group)</span></td>
+                      <td class="p-4">
+                        <span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[11px] font-bold uppercase">Concrete (Action Verb)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“She <u>opened the door for someone</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Framed as a one-off exception, not character.</p>
+                      </td>
+                      <td class="p-4 bg-rose-50/60">
+                        <span class="px-2 py-0.5 rounded bg-rose-700 text-white text-[11px] font-bold uppercase">Abstract (Adjective)</span>
+                        <p class="font-bold text-[#0f2537] mt-1">“He is <u>inconsiderate and sloppy</u>.”</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Implies an enduring, stable negative trait.</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>CPS3524 • Communicating Information</span>
+              <span>Next: Questions &amp; Thank You</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 46 (Orig 44): Any questions? Thank you!
+      {
+        title: "Any Questions? Thank You! (Orig. Slide 44)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#16354f] to-[#0c1d2c] text-white p-8 sm:p-16 relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-[#d95d1e] text-white text-xs font-bold uppercase tracking-wider">CPS3524 • Week 8</span>
+              <span class="text-xs font-mono text-slate-400">Slide 46 (Orig. 44)</span>
+            </div>
+
+            <div class="my-auto text-center max-w-2xl mx-auto z-10">
+              <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-white/10 border border-white/15 text-4xl mb-6">💡</div>
+              <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
+                Any questions?
+              </h2>
+              <p class="text-2xl sm:text-3xl font-bold text-[#f28c52] mb-6">
+                Thank you!
+              </p>
+              <p class="text-sm sm:text-base text-slate-300">
+                Dr. Eleni Rachanioti • University of York Europe Campus, CITY College
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-4 z-10">
+              <span>Social Cognition and Behaviour</span>
+              <span>Next: Academic References</span>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 47 (Orig 45): References
+      {
+        title: "References (Orig. Slide 45: All 11 Academic Sources)",
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d95d1e]">Bibliography</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0f2537]">References</h2>
+              </div>
+              <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Slide 47 (Orig. 45)</span>
+            </div>
+
+            <div class="my-auto py-2 overflow-y-auto max-h-[430px] pr-2">
+              <ol class="space-y-2 text-[11px] sm:text-xs text-slate-700 leading-relaxed list-decimal pl-5">
+                <li><strong>Bartlett, F. C. (1932).</strong> <em>Remembering: A study in experimental and social psychology.</em> Cambridge University Press.</li>
+                <li><strong>Clark, H. H. (1985).</strong> Language use and language users. In G. Lindzey &amp; E. Aronson (Eds.), <em>Handbook of social psychology</em> (3rd ed., Vol. 2, pp. 179–231). Random House.</li>
+                <li><strong>Fraser, C. (1978).</strong> Communication in interaction. In H. Tajfel &amp; C. Fraser (Eds.), <em>Introducing social psychology</em> (pp. 126–150). Penguin.</li>
+                <li><strong>Gottman, J. M., &amp; Levenson, R. W. (1983).</strong> Marital interaction: Physiological linkage and affective exchange. <em>Journal of Personality and Social Psychology, 45</em>(3), 587–597.</li>
+                <li><strong>Grice, H. P. (1975).</strong> Logic and conversation. In P. Cole &amp; J. L. Morgan (Eds.), <em>Syntax and semantics: Vol. 3. Speech acts</em> (pp. 41–58). Academic Press.</li>
+                <li><strong>Hatfield, E., Cacioppo, J. T., &amp; Rapson, R. L. (1994).</strong> <em>Emotional contagion.</em> Cambridge University Press.</li>
+                <li><strong>Kashima, Y. (2000).</strong> Maintaining cultural stereotypes in the serial reproduction of narratives. <em>Personality and Social Psychology Bulletin, 26</em>(5), 594–604.</li>
+                <li><strong>Keltner, D., &amp; Bonanno, G. A. (1997).</strong> A study of laughter and dissociation: Distinct correlates of laughter and smiling during bereavement. <em>Journal of Personality and Social Psychology, 73</em>(4), 687–702.</li>
+                <li><strong>Maass, A., Salvi, D., Arcuri, L., &amp; Semin, G. R. (1989).</strong> Language use in intergroup contexts: The linguistic intergroup bias. <em>Journal of Personality and Social Psychology, 57</em>(6), 981–993.</li>
+                <li><strong>Schaller, M., Conway, L. G., III, &amp; Tanchuk, T. L. (2002).</strong> Selective pressures on the once and future contents of ethnic stereotypes: Effects of the communicability of traits. <em>Journal of Personality and Social Psychology, 82</em>(6), 861–877.</li>
+                <li><strong>Wittenbaum, G. M., &amp; Park, E. S. (2004).</strong> The collective preference for shared information. <em>Current Directions in Psychological Science, 10</em>(2), 70–73.</li>
+              </ol>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between items-center">
+              <span>CPS3524 • Complete Bibliography</span>
+              <span>End of Lecture (Slide 47 of 47)</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // SLIDE 41: SPOT THE GENUINE SMILE & EMOTION DECODER DATA & LOGIC
+    // =========================================================================
+    const smileDecoderCards = [
+      {
+        id: 1,
+        code: "CARD 01",
+        slideRef: "Orig. Slide 33 (Slide 34)",
+        title: "The ID Photo / Retail Counter Smile",
+        tag: "Facial Anatomy & Authenticity",
+        svgType: "non_duchenne",
+        context: "A cashier greets a long queue of customers with a bright upward curve of the lips. Try clicking 'Cover Mouth (Test Eyes)' to inspect the upper face!",
+        prompt: "What type of facial expression is shown here?",
+        options: [
+          "Polite / Non-Duchenne Smile (Zygomaticus major only; orbicularis oculi relaxed)",
+          "Genuine Duchenne Smile (Involuntary eye crinkling + raised cheeks)",
+          "Emotional Contagion (Automatic affective convergence)",
+          "Negative Couple Decoding Bias"
+        ],
+        correct: 0,
+        muscleCues: "Zygomaticus major pulls the lip corners upward voluntarily, while the orbicularis oculi around the eyes remains flat with no crow's feet.",
+        researchInsight: "Named after neurologist Guillaume Duchenne: covering the mouth reveals neutral eyes, proving this is a voluntary social/polite smile rather than spontaneous joy."
+      },
+      {
+        id: 2,
+        code: "CARD 02",
+        slideRef: "Orig. Slide 33 (Slide 34)",
+        title: "The Old Friends Reunion Laugh",
+        tag: "Duchenne Genuine Smile",
+        svgType: "duchenne",
+        context: "Two close friends spot each other unexpectedly at the airport and burst into warm laughter. Toggle 'Cover Mouth' vs. 'Cover Eyes' to see why the upper face gives it away.",
+        prompt: "Which physiological markers confirm this smile is genuine?",
+        options: [
+          "Only the lower jaw drops while eyebrows stay frozen",
+          "Genuine Duchenne Smile (Zygomaticus major + involuntary orbicularis oculi)",
+          "Complementary Countertransference",
+          "Violation of Grice's Maxim of Quantity"
+        ],
+        correct: 1,
+        muscleCues: "Both the zygomaticus major (mouth corners) AND the involuntary orbicularis oculi (raised cheeks, narrowed eyes, crow's feet) contract together.",
+        researchInsight: "Because the orbicularis oculi is difficult to contract deliberately without genuine positive emotion, covering the mouth still lets observers spot true happiness."
+      },
+      {
+        id: 3,
+        code: "CARD 03",
+        slideRef: "Orig. Slide 34 (Slide 35)",
+        title: "Laughter Six Months After Bereavement",
+        tag: "Bereavement & Adaptive Coping",
+        svgType: "bereavement_duchenne",
+        context: "During a research interview 6 months after losing a spouse, a bereaved participant briefly laughs with crinkled eyes while sharing a fond memory.",
+        prompt: "According to Keltner & Bonanno (1997), what does genuine Duchenne laughter during grief signify?",
+        options: [
+          "Pathological denial and avoidance of reality",
+          "Adaptive emotional dissociation, reduced distress, and stronger social support",
+          "A polite social mask that predicts worse long-term grief",
+          "Emotional contagion from the interviewer's anxiety"
+        ],
+        correct: 1,
+        muscleCues: "Authentic Duchenne eye-crinkling (orbicularis oculi) during brief positive recall—distinct from polite, non-Duchenne social laughter.",
+        researchInsight: "Keltner & Bonanno (1997) found that bereaved adults showing genuine Duchenne laughter experienced less distress and evoked warmer responses from others."
+      },
+      {
+        id: 4,
+        code: "CARD 04",
+        slideRef: "Orig. Slides 30–31 (Slides 31–32)",
+        title: "The Crying Infant & Distressed Mother",
+        tag: "Automatic Affective Transmission",
+        svgType: "contagion",
+        context: "A parent looks exhausted and tense; within moments, their young child mirrors the furrowed brow, downturned mouth, and distress without knowing why.",
+        prompt: "Which mechanism explains this automatic catching and mirroring of emotion?",
+        options: [
+          "Emotional Contagion (Hatfield, Cacioppo & Rapson, 1994)",
+          "Cognitive Empathy with intact self–other boundaries (Eisenberg & Miller, 1987)",
+          "Grice's Maxim of Manner",
+          "Assortative Non-Verbal Matching"
+        ],
+        correct: 0,
+        muscleCues: "Synchronized brow lowering (corrugator supercilii), lip trembling, and vocal pitch convergence occurring automatically.",
+        researchInsight: "Hatfield et al. (1994) define Emotional Contagion as automatic mimicry and emotional convergence—seen in children of depressed parents (Downey & Coyne, 1990) and background anger (Cummings, 1987)."
+      },
+      {
+        id: 5,
+        code: "CARD 05",
+        slideRef: "Orig. Slides 30 & 32 (Slides 31 & 33)",
+        title: "Comforting a Sad Colleague Without Catching Panic",
+        tag: "Empathy vs. Contagion",
+        svgType: "empathy",
+        context: "A colleague tears up after receiving harsh feedback. You recognize their sadness and feel warm concern for them, while remaining calm and grounded yourself.",
+        prompt: "Why is this response classified as Empathy rather than Emotional Contagion?",
+        options: [
+          "You completely ignore their facial and vocal cues",
+          "Empathy involves comprehending another's emotion while maintaining a clear self–other boundary",
+          "You unconsciously catch their exact panic and lose perspective",
+          "It relies strictly on a polite non-Duchenne smile"
+        ],
+        correct: 1,
+        muscleCues: "Attentive eye contact and soft, receptive brow posture without mimicking the speaker's acute distress expression.",
+        researchInsight: "Eisenberg & Miller (1987) emphasize that Empathy stems from apprehending another's state while knowing the emotion belongs to them—unlike raw Emotional Contagion."
+      },
+      {
+        id: 6,
+        code: "CARD 06",
+        slideRef: "Orig. Slides 35–38 (Slides 36–39)",
+        title: "The Evening Sigh on the Sofa",
+        tag: "Marital Decoding & ANS Arousal",
+        svgType: "couple_sigh",
+        context: "While talking after dinner, Partner A lets out a heavy sigh with half-closed eyes. Happy couples decode this as fatigue; unhappy couples decode it as contempt.",
+        prompt: "What did Gottman & Levenson's research reveal about how distressed couples decode ambiguous cues?",
+        options: [
+          "Unhappy couples decode neutral/ambiguous signals far more negatively and relive ANS arousal on video replay",
+          "Length of marriage automatically makes spouses 100% accurate decoders",
+          "Only verbal words—never sighs or facial cues—affect marital satisfaction",
+          "Happy and unhappy couples rate video replays identically to outside observers"
+        ],
+        correct: 0,
+        muscleCues: "Ambiguous paralinguistic sigh + relaxed eyelids lacking clear positive or hostile facial muscle activation.",
+        researchInsight: "Gottman (1979) and Gottman & Levenson (1983) showed distressed spouses impose negative attributions on ambiguous signals and show matching Autonomic Nervous System (ANS) arousal during recall."
+      }
+    ];
+
+    let decoderState = {
+      activeCardIndex: 0,
+      maskMode: "none", // 'none' | 'mouth' | 'eyes'
+      solved: {}, // { cardId: { chosen: number, correct: boolean } }
+      score: 0
+    };
+
+    function selectDecoderCard(idx) {
+      decoderState.activeCardIndex = idx;
+      decoderState.maskMode = "none";
+      renderSlide();
+    }
+
+    function setDecoderMask(mode) {
+      decoderState.maskMode = mode;
+      renderSlide();
+    }
+
+    function submitDecoderChoice(cardId, optionIdx) {
+      const card = smileDecoderCards.find(c => c.id === cardId);
+      if (!card || decoderState.solved[cardId]) return;
+
+      const isCorrect = optionIdx === card.correct;
+      if (isCorrect) {
+        playTone("correct");
+        decoderState.score += 100;
+      } else {
+        playTone("wrong");
+      }
+
+      decoderState.solved[cardId] = {
+        chosen: optionIdx,
+        correct: isCorrect
+      };
+
+      // Automatically reveal full face once answered so student can inspect both regions
+      decoderState.maskMode = "none";
+
+      if (Object.keys(decoderState.solved).length === smileDecoderCards.length && isCorrect) {
+        playTone("summit");
+      }
+
+      renderSlide();
+    }
+
+    function resetDecoderLab() {
+      decoderState = {
+        activeCardIndex: 0,
+        maskMode: "none",
+        solved: {},
+        score: 0
+      };
+      renderSlide();
+    }
+
+    function renderDecoderFaceSVG(svgType, maskMode) {
+      let upperFace = "";
+      let lowerFace = "";
+      let badgeLabel = "";
+
+      if (svgType === "non_duchenne") {
+        badgeLabel = "Expression Sample A";
+        // Flat neutral eyebrows & open uncrinkled eyes (orbicularis oculi relaxed)
+        upperFace = `
+          <path d="M56 76 Q74 74 90 77" stroke="#0f2537" stroke-width="4" stroke-linecap="round"/>
+          <path d="M130 77 Q146 74 164 76" stroke="#0f2537" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="74" cy="94" rx="11" ry="8" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="74" cy="94" r="4.5" fill="#0f2537"/>
+          <ellipse cx="146" cy="94" rx="11" ry="8" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="146" cy="94" r="4.5" fill="#0f2537"/>
+        `;
+        // Voluntary upturned mouth corners (zygomaticus major)
+        lowerFace = `
+          <path d="M74 142 Q110 166 146 142" stroke="#0f2537" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path d="M70 139 L76 144 M150 139 L144 144" stroke="#0f2537" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (svgType === "duchenne") {
+        badgeLabel = "Expression Sample B";
+        // Curved happy eyes + raised cheeks + crow's feet wrinkles (orbicularis oculi active)
+        upperFace = `
+          <path d="M55 74 Q74 66 91 74" stroke="#0f2537" stroke-width="4" stroke-linecap="round"/>
+          <path d="M129 74 Q146 66 165 74" stroke="#0f2537" stroke-width="4" stroke-linecap="round"/>
+          <path d="M58 95 Q74 80 90 95" stroke="#0f2537" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path d="M130 95 Q146 80 162 95" stroke="#0f2537" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <!-- Crow's feet -->
+          <path d="M44 88 L53 93 M43 96 L53 96 M46 103 L54 99" stroke="#d95d1e" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M176 88 L167 93 M177 96 L167 96 M174 103 L166 99" stroke="#d95d1e" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Raised cheek arcs -->
+          <path d="M56 109 Q74 102 90 109" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M130 109 Q146 102 164 109" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        `;
+        // Open joyful Duchenne laugh
+        lowerFace = `
+          <path d="M70 136 Q110 176 150 136 Z" fill="#ffffff" stroke="#0f2537" stroke-width="4" stroke-linejoin="round"/>
+        `;
+      } else if (svgType === "bereavement_duchenne") {
+        badgeLabel = "Expression Sample C";
+        // Soft slightly wistful brows + genuine Duchenne eye crinkles
+        upperFace = `
+          <path d="M56 72 Q74 76 90 71" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M130 71 Q146 76 164 72" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M59 95 Q74 82 89 95" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+          <path d="M131 95 Q146 82 161 95" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+          <path d="M45 90 L53 94 M45 98 L53 97" stroke="#d95d1e" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M175 90 L167 94 M175 98 L167 97" stroke="#d95d1e" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+        lowerFace = `
+          <path d="M74 138 Q110 168 146 138" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+        `;
+      } else if (svgType === "contagion") {
+        badgeLabel = "Social Cue Sample D";
+        // Furrowed distress brows & teary mirrored eyes
+        upperFace = `
+          <path d="M55 80 L88 70" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M165 80 L132 70" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round"/>
+          <ellipse cx="74" cy="95" rx="10" ry="9" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="74" cy="96" r="4.5" fill="#0f2537"/>
+          <ellipse cx="146" cy="95" rx="10" ry="9" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="146" cy="96" r="4.5" fill="#0f2537"/>
+          <path d="M62 106 Q59 114 62 117 Q65 114 62 106 Z" fill="#38bdf8"/>
+        `;
+        lowerFace = `
+          <path d="M76 156 Q110 134 144 156" stroke="#0f2537" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+        `;
+      } else if (svgType === "empathy") {
+        badgeLabel = "Social Cue Sample E";
+        // Attentive, grounded, compassionate brows & steady eyes
+        upperFace = `
+          <path d="M56 73 Q74 78 90 72" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M130 72 Q146 78 164 73" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <ellipse cx="74" cy="94" rx="11" ry="8.5" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="74" cy="94" r="4.5" fill="#0f2537"/>
+          <ellipse cx="146" cy="94" rx="11" ry="8.5" fill="#ffffff" stroke="#0f2537" stroke-width="2.5"/>
+          <circle cx="146" cy="94" r="4.5" fill="#0f2537"/>
+        `;
+        lowerFace = `
+          <path d="M82 146 Q110 154 138 146" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        `;
+      } else {
+        badgeLabel = "Interaction Cue Sample F";
+        // Half-closed tired eyelids + ambiguous sigh mouth
+        upperFace = `
+          <path d="M56 78 Q74 75 90 79" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M130 79 Q146 75 164 78" stroke="#0f2537" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M62 94 Q74 101 86 94" stroke="#0f2537" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <path d="M134 94 Q146 101 158 94" stroke="#0f2537" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        `;
+        lowerFace = `
+          <ellipse cx="110" cy="148" rx="13" ry="9" fill="#334155" stroke="#0f2537" stroke-width="3"/>
+          <path d="M128 152 Q144 156 154 164" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round" fill="none"/>
+        `;
+      }
+
+      return `
+        <div class="bg-slate-900/90 border border-white/15 rounded-2xl p-4 flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between text-[11px] text-slate-300 mb-1">
+            <span class="font-bold uppercase tracking-wider text-amber-300">${badgeLabel}</span>
+            <span class="font-mono text-slate-400">
+              ${maskMode === 'mouth' ? '🙈 Mouth Covered' : (maskMode === 'eyes' ? '🕶️ Eyes Covered' : '👁️ Full Face')}
+            </span>
+          </div>
+
+          <svg class="w-48 h-48 sm:w-52 sm:h-52 my-1" viewBox="0 0 220 220" fill="none">
+            <!-- Head Base -->
+            <circle cx="110" cy="110" r="84" fill="#fde68a" stroke="#f59e0b" stroke-width="4"/>
+            <!-- Nose Bridge -->
+            <path d="M110 96 L105 118 L114 120" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+            <!-- Upper Face (Eyes + Orbicularis Oculi) -->
+            ${upperFace}
+
+            <!-- Lower Face (Mouth + Zygomaticus Major) -->
+            ${lowerFace}
+
+            <!-- Interactive Mask Overlays -->
+            ${maskMode === "mouth" ? `
+              <rect x="20" y="122" width="180" height="78" rx="14" fill="#0f2537" stroke="#d95d1e" stroke-width="3"/>
+              <text x="110" y="158" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">MOUTH COVERED</text>
+              <text x="110" y="176" fill="#f8a170" font-size="10.5" text-anchor="middle">Inspect eyes &amp; orbicularis oculi!</text>
+            ` : ""}
+
+            ${maskMode === "eyes" ? `
+              <rect x="20" y="42" width="180" height="74" rx="14" fill="#0f2537" stroke="#38bdf8" stroke-width="3"/>
+              <text x="110" y="76" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">EYES COVERED</text>
+              <text x="110" y="94" fill="#7dd3fc" font-size="10.5" text-anchor="middle">Can you tell from the mouth alone?</text>
+            ` : ""}
+          </svg>
+
+          <!-- Mask Toggle Controls -->
+          <div class="grid grid-cols-3 gap-1.5 w-full mt-1">
+            <button
+              onclick="setDecoderMask('mouth')"
+              class="px-2 py-2 rounded-xl text-[11px] font-bold border transition ${maskMode === 'mouth' ? 'bg-[#d95d1e] border-white text-white shadow' : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/20'}"
+            >
+              🙈 Cover Mouth
+            </button>
+            <button
+              onclick="setDecoderMask('eyes')"
+              class="px-2 py-2 rounded-xl text-[11px] font-bold border transition ${maskMode === 'eyes' ? 'bg-sky-600 border-white text-white shadow' : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/20'}"
+            >
+              🕶️ Cover Eyes
+            </button>
+            <button
+              onclick="setDecoderMask('none')"
+              class="px-2 py-2 rounded-xl text-[11px] font-bold border transition ${maskMode === 'none' ? 'bg-emerald-600 border-white text-white shadow' : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/20'}"
+            >
+              👁️ Full Face
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSmileDecoderSlide() {
+      const card = smileDecoderCards[decoderState.activeCardIndex];
+      const record = decoderState.solved[card.id];
+      const solvedCount = Object.keys(decoderState.solved).length;
+      const letters = ["A", "B", "C", "D"];
+
+      return `
+        <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#143149] to-[#0b1926] text-white p-5 sm:p-8">
+          <!-- Top Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#d95d1e] text-white text-xs font-bold uppercase tracking-wider">Slide 41 • Interactive Lab (Orig. Slides 25–39)</span>
+                <span class="text-xs text-amber-300 font-semibold">😊 Spot the Genuine Smile &amp; Emotion Decoder</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Cover the Mouth or Eyes to Decode Authenticity &amp; Emotion</h2>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono">
+                Decoded: <strong class="text-emerald-400">${solvedCount}/${smileDecoderCards.length}</strong> • Score: <strong class="text-amber-300">${decoderState.score}</strong>
+              </div>
+              <button onclick="resetDecoderLab()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Reset All Cards">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 Expression Card Tabs -->
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 my-3">
+            ${smileDecoderCards.map((item, idx) => {
+              const itemRec = decoderState.solved[item.id];
+              const isActive = idx === decoderState.activeCardIndex;
+              let statusBadge = "⚪";
+              if (itemRec) statusBadge = itemRec.correct ? "✅" : "⚠️";
+
+              return `
+                <button
+                  onclick="selectDecoderCard(${idx})"
+                  class="px-2.5 py-2 rounded-xl border text-left transition flex flex-col justify-between ${isActive ? 'bg-[#d95d1e] border-white text-white font-bold shadow-lg' : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/20'}"
+                >
+                  <div class="flex items-center justify-between text-[11px] font-mono">
+                    <span>${item.code}</span>
+                    <span>${statusBadge}</span>
+                  </div>
+                  <div class="text-[11px] truncate mt-0.5 opacity-90">${item.tag.split('&')[0]}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Active Decoder Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+            <!-- Left: Interactive Face Stage with Mask Controls -->
+            <div class="lg:col-span-4">
+              ${renderDecoderFaceSVG(card.svgType, decoderState.maskMode)}
+            </div>
+
+            <!-- Right: Context, 4 Classification Choices & Physiological Breakdown -->
+            <div class="lg:col-span-8 space-y-3">
+              <div class="p-4 rounded-2xl bg-white text-slate-800 shadow-lg border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded bg-[#0f2537] text-white text-xs font-bold">${card.code} • ${card.tag}</span>
+                  <span class="text-xs font-mono text-slate-500">${card.slideRef}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#0f2537] mb-1.5">${card.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  ${card.context}
+                </p>
+                <p class="text-xs sm:text-sm font-bold text-[#d95d1e] mt-2.5">
+                  🔍 ${card.prompt}
+                </p>
+              </div>
+
+              <!-- 4 Classification Choices -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${card.options.map((opt, idx) => {
+                  let style = "bg-white/10 hover:bg-white/20 border-white/15 text-white";
+                  let badge = "bg-white/15 text-amber-300";
+
+                  if (record) {
+                    if (idx === card.correct) {
+                      style = "bg-emerald-600/90 border-emerald-300 text-white font-semibold";
+                      badge = "bg-white text-emerald-800";
+                    } else if (idx === record.chosen) {
+                      style = "bg-rose-600/85 border-rose-300 text-white";
+                      badge = "bg-white text-rose-800";
+                    } else {
+                      style = "bg-white/5 border-white/10 text-slate-400";
+                    }
+                  }
+
+                  return `
+                    <button
+                      onclick="submitDecoderChoice(${card.id}, ${idx})"
+                      ${record ? "disabled" : ""}
+                      class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 ${style}"
+                    >
+                      <span class="w-6 h-6 rounded-lg ${badge} font-bold flex items-center justify-center shrink-0 text-xs mt-0.5">
+                        ${letters[idx]}
+                      </span>
+                      <span class="text-xs leading-snug">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Unlocked Physiological & Research Breakdown -->
+              ${record ? `
+                <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded text-xs font-extrabold uppercase ${record.correct ? 'bg-emerald-500 text-emerald-950' : 'bg-amber-400 text-slate-950'}">
+                      ${record.correct ? '✓ Correctly Decoded (+100 pts)' : '💡 Concept Breakdown'}
+                    </span>
+                    ${decoderState.activeCardIndex < smileDecoderCards.length - 1 ? `
+                      <button onclick="selectDecoderCard(${decoderState.activeCardIndex + 1})" class="px-3.5 py-1.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-bold text-xs shadow transition">
+                        Next Expression (${smileDecoderCards[decoderState.activeCardIndex + 1].code}) →
+                      </button>
+                    ` : `
+                      <button onclick="nextSlide()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
+                        Continue to Slide 42: To Sum Up! →
+                      </button>
+                    `}
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                      <strong class="text-sky-300 block mb-0.5">Muscle &amp; Non-Verbal Cues:</strong>
+                      <span class="text-slate-200">${card.muscleCues}</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                      <strong class="text-amber-300 block mb-0.5">Research Insight:</strong>
+                      <span class="text-slate-200">${card.researchInsight}</span>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 border-t border-white/10 pt-2.5 flex justify-between">
+            <span>CPS3524 • Spot the Genuine Smile &amp; Emotion Decoder</span>
+            <span>Next: Slide 42 (Orig. Slide 40 — To Sum Up!)</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // APP, AUDIO & QUIZ STATE
+    // =========================================================================
+    const CLASS_PASSCODE = "CPS3524";
+    let isLectureUnlocked = false;
+    let currentSlide = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function isGateOpen() {
+      return isLectureUnlocked;
+    }
+
+    function unlockLecture(persistSession) {
+      isLectureUnlocked = true;
+      if (persistSession) {
+        try {
+          sessionStorage.setItem("cps3524_w8_unlocked", "true");
+        } catch (e) {}
+      }
+      const gate = document.getElementById("passcode-gate");
+      if (gate) {
+        gate.classList.add("hidden");
+      }
+      playTone("correct");
+    }
+
+    function handleUnlockSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("class-passcode-input");
+      const errorMsg = document.getElementById("passcode-error-msg");
+      const card = document.getElementById("passcode-card");
+      const rememberCb = document.getElementById("remember-passcode-cb");
+      if (!input) return;
+
+      const entered = input.value.trim().toUpperCase();
+      if (entered === CLASS_PASSCODE.toUpperCase()) {
+        if (errorMsg) errorMsg.classList.add("hidden");
+        unlockLecture(rememberCb ? rememberCb.checked : true);
+      } else {
+        playTone("wrong");
+        if (errorMsg) errorMsg.classList.remove("hidden");
+        if (card) {
+          card.classList.remove("shake-error");
+          void card.offsetWidth; // restart CSS shake animation
+          card.classList.add("shake-error");
+        }
+        input.focus();
+        input.select();
+      }
+    }
+
+    function togglePasscodeVisibility() {
+      const input = document.getElementById("class-passcode-input");
+      const btn = document.getElementById("passcode-vis-btn");
+      if (!input || !btn) return;
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        input.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+
+    function togglePasscodeHint() {
+      const box = document.getElementById("passcode-instructor-box");
+      if (box) box.classList.toggle("hidden");
+    }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14); // G5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === "wrong") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(175, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "summit") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-toggle-btn");
+      if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    const avatars = [
+      { id: "goat", emoji: "🐐", name: "Alpine Goat" },
+      { id: "owl", emoji: "🦉", name: "Scholar Owl" },
+      { id: "fox", emoji: "🦊", name: "Clever Fox" },
+      { id: "astro", emoji: "🧑‍🚀", name: "Astro Climber" },
+      { id: "panda", emoji: "🐼", name: "Summit Panda" }
+    ];
+
+    function selectAvatar(bankId, id) {
+      quizStates[bankId].selectedAvatar = avatars.find(a => a.id === id) || avatars[0];
+      renderSlide();
+    }
+
+    function createInitialQuizState() {
+      return {
+        screen: "lobby", // 'lobby' | 'playing' | 'summary'
+        playerName: "",
+        selectedAvatar: avatars[0],
+        timerSeconds: 0, // 0 = Self-paced (Google Classroom), 20 = Live Classroom 20s
+        currentQ: 0,
+        score: 0,
+        altitudeStep: 0, // 0 to 8
+        answered: false,
+        selectedOption: null,
+        timeLeft: 0,
+        timerInterval: null,
+        history: []
+      };
+    }
+
+    // Independent state for Checkpoint 1 (Slide 24) and Checkpoint 2 (Slide 47)
+    // Independent state for Checkpoint 1 (Slide 24)
+    const quizStates = {
+      1: createInitialQuizState()
+    };
+
+    // =========================================================================
+    // SLIDE NAVIGATION LOGIC
+    // =========================================================================
+    function renderSlide() {
+      const stage = document.getElementById("slide-stage");
+      stage.innerHTML = `<div class="slide-fade-in flex-1 flex flex-col justify-between">${slides[currentSlide].render()}</div>`;
+
+      // Update counters & progress bar
+      document.getElementById("slide-counter").textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById("mobile-slide-title").textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+
+      // Update buttons
+      document.getElementById("prev-btn").disabled = currentSlide === 0;
+      document.getElementById("next-btn").disabled = currentSlide === slides.length - 1;
+
+      updateDrawerHighlight();
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        clearAllQuizTimers();
+        currentSlide++;
+        renderSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        clearAllQuizTimers();
+        currentSlide--;
+        renderSlide();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < slides.length) {
+        clearAllQuizTimers();
+        currentSlide = index;
+        renderSlide();
+        const drawer = document.getElementById("slide-drawer");
+        if (!drawer.classList.contains("hidden")) {
+          toggleDrawer();
+        }
+      }
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById("slide-drawer");
+      drawer.classList.toggle("hidden");
+    }
+
+    function buildDrawerList() {
+      const list = document.getElementById("drawer-list");
+      list.innerHTML = slides.map((s, idx) => {
+        const isInteractive = idx === 23 || idx === 40;
+        return `
+          <button onclick="goToSlide(${idx})" id="drawer-item-${idx}" class="w-full text-left px-3 py-2 rounded-lg text-xs flex items-center gap-2.5 transition hover:bg-slate-800 text-slate-300">
+            <span class="w-6 h-6 rounded-md ${isInteractive ? 'bg-[#d95d1e] text-white font-bold' : 'bg-slate-800 text-slate-400'} flex items-center justify-center shrink-0 font-mono">${idx + 1}</span>
+            <span class="truncate">${s.title}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateDrawerHighlight() {
+      slides.forEach((_, idx) => {
+        const el = document.getElementById(`drawer-item-${idx}`);
+        if (!el) return;
+        if (idx === currentSlide) {
+          el.classList.add("bg-slate-800", "text-white", "font-semibold", "border", "border-[#d95d1e]/60");
+        } else {
+          el.classList.remove("bg-slate-800", "text-white", "font-semibold", "border", "border-[#d95d1e]/60");
+        }
+      });
+    }
+    // Keyboard Navigation (disabled while locked or while typing inside input/textarea fields)
+    document.addEventListener("keydown", (e) => {
+      if (!isGateOpen()) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+      if (e.code === "Space") {
+        e.preventDefault();
+        nextSlide();
+      }
+    });
+
+    // =========================================================================
+    // SLIDE 24: TIME TO CLIMB GAME LOGIC & RENDERING
+    // =========================================================================
+    function clearAllQuizTimers() {
+      if (quizStates[1] && quizStates[1].timerInterval) {
+        clearInterval(quizStates[1].timerInterval);
+        quizStates[1].timerInterval = null;
+      }
+    }
+
+    function setTimerMode(bankId, seconds) {
+      quizStates[bankId].timerSeconds = seconds;
+      renderSlide();
+    }
+
+    function updatePlayerName(bankId, val) {
+      quizStates[bankId].playerName = val;
+    }
+
+    function startClimbGame(bankId) {
+      clearAllQuizTimers();
+      const qs = quizStates[bankId];
+      qs.screen = "playing";
+      qs.currentQ = 0;
+      qs.score = 0;
+      qs.altitudeStep = 0;
+      qs.answered = false;
+      qs.selectedOption = null;
+      qs.history = [];
+      startQuestionTimer(bankId);
+      renderSlide();
+    }
+
+    function startQuestionTimer(bankId) {
+      clearAllQuizTimers();
+      const qs = quizStates[bankId];
+      if (qs.timerSeconds > 0) {
+        qs.timeLeft = qs.timerSeconds;
+        qs.timerInterval = setInterval(() => {
+          qs.timeLeft--;
+          const timerEl = document.getElementById(`quiz-timer-badge-${bankId}`);
+          if (timerEl) timerEl.textContent = `⏱ ${qs.timeLeft}s`;
+          if (qs.timeLeft <= 0) {
+            clearAllQuizTimers();
+            submitClimbAnswer(bankId, -1); // Time expired
+          }
+        }, 1000);
+      }
+    }
+
+    function submitClimbAnswer(bankId, optionIndex) {
+      const qs = quizStates[bankId];
+      const bank = quizBanks[bankId];
+      if (qs.answered) return;
+      clearAllQuizTimers();
+
+      const q = bank.questions[qs.currentQ];
+      const isCorrect = optionIndex === q.correct;
+
+      qs.answered = true;
+      qs.selectedOption = optionIndex;
+
+      if (isCorrect) {
+        playTone("correct");
+        const speedBonus = qs.timerSeconds > 0 ? Math.max(0, qs.timeLeft * 10) : 0;
+        qs.score += 100 + speedBonus;
+        qs.altitudeStep++;
+      } else {
+        playTone("wrong");
+      }
+
+      qs.history.push({
+        qIndex: qs.currentQ,
+        correct: isCorrect,
+        chosen: optionIndex
+      });
+
+      renderSlide();
+    }
+
+    function nextClimbQuestion(bankId) {
+      const qs = quizStates[bankId];
+      const bank = quizBanks[bankId];
+      if (qs.currentQ < bank.questions.length - 1) {
+        qs.currentQ++;
+        qs.answered = false;
+        qs.selectedOption = null;
+        startQuestionTimer(bankId);
+        renderSlide();
+      } else {
+        clearAllQuizTimers();
+        playTone("summit");
+        qs.screen = "summary";
+        renderSlide();
+      }
+    }
+
+    function resetClimbToLobby(bankId) {
+      clearAllQuizTimers();
+      quizStates[bankId].screen = "lobby";
+      renderSlide();
+    }
+
+    // Coordinates along the mountain SVG path for steps 0 to 8
+    const mountainWaypoints = [
+      { x: 45,  y: 255 }, // Step 0 (Base Camp)
+      { x: 82,  y: 225 }, // Step 1
+      { x: 112, y: 196 }, // Step 2
+      { x: 145, y: 168 }, // Step 3
+      { x: 170, y: 140 }, // Step 4
+      { x: 198, y: 112 }, // Step 5
+      { x: 222, y: 86  }, // Step 6
+      { x: 245, y: 62  }, // Step 7
+      { x: 268, y: 38  }  // Step 8 (Summit Flag!)
+    ];
+
+    function renderMountainSVG(step, avatarEmoji, score) {
+      const pos = mountainWaypoints[Math.min(step, mountainWaypoints.length - 1)];
+      const elevationMeters = Math.round((step / 8) * 4810);
+
+      return `
+        <div class="bg-gradient-to-b from-sky-900 via-sky-700 to-slate-800 rounded-2xl p-4 text-white flex flex-col justify-between h-full border border-sky-500/30 shadow-inner">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold uppercase tracking-wider text-sky-200">Summit Progress</span>
+            <span class="font-mono bg-black/30 px-2 py-0.5 rounded text-amber-300 font-bold">${elevationMeters}m / 4,810m</span>
+          </div>
+
+          <svg class="w-full h-56 sm:h-64 my-2 overflow-visible" viewBox="0 0 320 280">
+            <!-- Stars -->
+            <circle cx="45" cy="35" r="2" fill="#ffffff" opacity="0.6"/>
+            <circle cx="110" cy="22" r="1.5" fill="#ffffff" opacity="0.5"/>
+            <circle cx="295" cy="45" r="2" fill="#ffffff" opacity="0.7"/>
+
+            <!-- Back Mountain -->
+            <polygon points="140,270 230,90 320,270" fill="#1e293b" opacity="0.7" />
+
+            <!-- Main Mountain -->
+            <polygon points="10,270 268,35 315,270" fill="#334155" />
+            <!-- Snow Cap -->
+            <polygon points="268,35 232,102 252,95 268,110 282,94 294,104" fill="#f8fafc" />
+
+            <!-- Climbing Trail Dotted Path -->
+            <polyline
+              points="${mountainWaypoints.map(p => `${p.x},${p.y}`).join(' ')}"
+              fill="none"
+              stroke="#fbbf24"
+              stroke-width="3"
+              stroke-dasharray="5 5"
+              opacity="0.75"
+            />
+
+            <!-- Checkpoint Nodes -->
+            ${mountainWaypoints.map((pt, idx) => `
+              <circle cx="${pt.x}" cy="${pt.y}" r="${idx === 8 ? 6 : 4}" fill="${idx <= step ? '#d95d1e' : '#94a3b8'}" stroke="#ffffff" stroke-width="1.5" />
+            `).join('')}
+
+            <!-- Summit Flag -->
+            <line x1="268" y1="35" x2="268" y2="10" stroke="#ffffff" stroke-width="2.5" />
+            <polygon points="268,10 292,16 268,22" fill="#d95d1e" />
+
+            <!-- Climber Avatar -->
+            <g class="climber-bounce" style="transform: translate(${pos.x}px, ${pos.y - 16}px);">
+              <circle cx="0" cy="0" r="16" fill="#ffffff" stroke="#d95d1e" stroke-width="2.5" />
+              <text x="0" y="6" font-size="18" text-anchor="middle">${avatarEmoji}</text>
+            </g>
+          </svg>
+
+          <div class="flex items-center justify-between text-xs text-sky-100 bg-black/25 px-3 py-2 rounded-xl">
+            <span>Checkpoints: <strong>${step} / 8</strong></span>
+            <span>Score: <strong class="text-amber-300">${score} pts</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimeToClimbSlide(bankId) {
+      const qs = quizStates[bankId];
+      const bank = quizBanks[bankId];
+
+      // 1. LOBBY SCREEN
+      if (qs.screen === "lobby") {
+        return `
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-[#0f2537] via-[#15344e] to-[#0b1926] text-white p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#d95d1e] text-white text-xs font-bold uppercase tracking-wider">Slide ${bank.slideNum} • Interactive Checkpoint ${bankId}</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">${bank.title}</h2>
+              </div>
+              <span class="text-xs font-mono bg-white/10 px-2.5 py-1 rounded-md">Slide ${bank.slideNum}</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-4">
+              <div class="lg:col-span-7 space-y-5">
+                <p class="text-slate-200 text-sm sm:text-base">
+                  ${bank.subtitle}
+                </p>
+
+                <!-- Player / Team Name -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Student or Team Name (Optional)</label>
+                  <input
+                    type="text"
+                    value="${qs.playerName}"
+                    oninput="updatePlayerName(${bankId}, this.value)"
+                    placeholder="e.g., Group A or Alex"
+                    class="w-full max-w-md px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-[#d95d1e]"
+                  />
+                </div>
+
+                <!-- Avatar Picker -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Choose Your Mountain Climber</label>
+                  <div class="flex flex-wrap gap-2.5">
+                    ${avatars.map(av => `
+                      <button
+                        onclick="selectAvatar(${bankId}, '${av.id}')"
+                        class="px-3.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${qs.selectedAvatar.id === av.id ? 'bg-[#d95d1e] border-white text-white font-bold shadow-lg scale-105' : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/20'}"
+                      >
+                        <span class="text-xl">${av.emoji}</span>
+                        <span class="text-xs">${av.name}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Mode Selector -->
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Activity Mode</label>
+                  <div class="flex flex-wrap gap-3">
+                    <button
+                      onclick="setTimerMode(${bankId}, 0)"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${qs.timerSeconds === 0 ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-white/10 border-white/15 text-slate-300 hover:bg-white/20'}"
+                    >
+                      📚 Self-Paced (Google Classroom / No Timer)
+                    </button>
+                    <button
+                      onclick="setTimerMode(${bankId}, 20)"
+                      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${qs.timerSeconds === 20 ? 'bg-amber-600 border-amber-300 text-white' : 'bg-white/10 border-white/15 text-slate-300 hover:bg-white/20'}"
+                    >
+                      ⚡ Classroom Race (20s per Question)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    onclick="startClimbGame(${bankId})"
+                    class="px-8 py-3.5 rounded-2xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-extrabold text-base sm:text-lg shadow-xl transition transform hover:scale-[1.02] flex items-center gap-2.5"
+                  >
+                    <span>Start Climbing</span>
+                    <span>🏔️</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5">
+                ${renderMountainSVG(0, qs.selectedAvatar.emoji, 0)}
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-white/10 pt-3 flex justify-between">
+              <span>CPS3524 Interactive Checkpoint ${bankId}</span>
+              <span>8 Questions • Instant Explanations</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. ACTIVE QUESTION SCREEN
+      if (qs.screen === "playing") {
+        const q = bank.questions[qs.currentQ];
+        const displayName = qs.playerName.trim() || qs.selectedAvatar.name;
+
+        return `
+          <div class="flex-1 flex flex-col justify-between p-5 sm:p-8 bg-slate-50">
+            <!-- Top Quiz Status -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${qs.selectedAvatar.emoji}</span>
+                <div>
+                  <div class="text-xs font-bold text-[#d95d1e] uppercase">Checkpoint ${bankId} • Question ${qs.currentQ + 1} of ${bank.questions.length} • Ref: ${q.slideRef}</div>
+                  <div class="text-sm font-bold text-[#0f2537]">Climber: ${displayName}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                ${qs.timerSeconds > 0 ? `<span id="quiz-timer-badge-${bankId}" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono font-bold text-xs sm:text-sm border border-amber-300">⏱ ${qs.timeLeft}s</span>` : ''}
+                <button onclick="resetClimbToLobby(${bankId})" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Restart</button>
+              </div>
+            </div>
+
+            <!-- Question + Mountain Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-3">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                  <h3 class="text-base sm:text-xl font-extrabold text-[#0f2537] leading-snug">
+                    ${q.question}
+                  </h3>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${q.options.map((opt, idx) => {
+                    const letters = ["A", "B", "C", "D"];
+                    let btnStyle = "bg-white hover:bg-orange-50 border-slate-200 hover:border-[#d95d1e] text-slate-800";
+                    let badgeStyle = "bg-slate-100 text-[#0f2537]";
+
+                    if (qs.answered) {
+                      if (idx === q.correct) {
+                        btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-2 ring-emerald-500/30";
+                        badgeStyle = "bg-emerald-600 text-white";
+                      } else if (idx === qs.selectedOption) {
+                        btnStyle = "bg-rose-50 border-rose-400 text-rose-950";
+                        badgeStyle = "bg-rose-600 text-white";
+                      } else {
+                        btnStyle = "bg-white/60 border-slate-200 text-slate-400";
+                      }
+                    }
+
+                    return `
+                      <button
+                        onclick="submitClimbAnswer(${bankId}, ${idx})"
+                        ${qs.answered ? "disabled" : ""}
+                        class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${btnStyle}"
+                      >
+                        <span class="w-8 h-8 rounded-lg ${badgeStyle} font-bold flex items-center justify-center shrink-0 text-xs sm:text-sm">
+                          ${letters[idx]}
+                        </span>
+                        <span class="text-xs sm:text-sm">${opt}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Feedback Box -->
+                ${qs.answered ? `
+                  <div class="p-4 rounded-2xl ${qs.selectedOption === q.correct ? 'bg-emerald-900 text-white' : 'bg-[#0f2537] text-white'} shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="text-xs sm:text-sm">
+                      <div class="font-extrabold mb-1 ${qs.selectedOption === q.correct ? 'text-emerald-300' : 'text-amber-300'}">
+                        ${qs.selectedOption === q.correct ? '🎉 Correct! Moving up the mountain!' : (qs.selectedOption === -1 ? '⏰ Time’s up!' : '💡 Not quite — check the concept:')}
+                      </div>
+                      <p class="text-slate-200 leading-relaxed">${q.explanation}</p>
+                    </div>
+                    <button
+                      onclick="nextClimbQuestion(${bankId})"
+                      class="px-5 py-2.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-bold text-xs sm:text-sm shrink-0 shadow transition"
+                    >
+                      ${qs.currentQ < bank.questions.length - 1 ? 'Next Question →' : 'Reach Summit 🏆'}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="lg:col-span-5">
+                ${renderMountainSVG(qs.altitudeStep, qs.selectedAvatar.emoji, qs.score)}
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-400 border-t border-slate-200 pt-2.5 flex justify-between">
+              <span>Slide ${bank.slideNum} • Time to Climb Checkpoint ${bankId}</span>
+              <span>Select an answer to climb higher</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. SUMMARY / SUMMIT CELEBRATION SCREEN
+      const correctCount = qs.history.filter(h => h.correct).length;
+      const accuracy = Math.round((correctCount / bank.questions.length) * 100);
+      const displayName = qs.playerName.trim() || qs.selectedAvatar.name;
+
+      return `
+        <div class="flex-1 flex flex-col justify-between p-6 sm:p-10 bg-gradient-to-br from-[#0f2537] to-[#16354f] text-white">
+          <div class="flex items-center justify-between border-b border-white/15 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52]">Expedition Complete • Checkpoint ${bankId}</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">Climb Summary — ${displayName}</h2>
+            </div>
+            <span class="text-xs font-mono bg-white/10 px-2.5 py-1 rounded-md">Slide ${bank.slideNum}</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-4">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-amber-400">${qs.score}</div>
+                  <div class="text-xs text-slate-300 mt-1">Total Points</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">${correctCount} / ${bank.questions.length}</div>
+                  <div class="text-xs text-slate-300 mt-1">Correct Answers</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/10 border border-white/15">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-sky-400">${accuracy}%</div>
+                  <div class="text-xs text-slate-300 mt-1">Accuracy</div>
+                </div>
+              </div>
+
+              <!-- Concept Review List -->
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-4 max-h-56 overflow-y-auto space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Question-by-Question Review</h3>
+                ${qs.history.map((item, idx) => {
+                  const q = bank.questions[item.qIndex];
+                  return `
+                    <div class="p-2.5 rounded-xl bg-white/5 flex items-start justify-between gap-3 text-xs">
+                      <div>
+                        <span class="font-bold ${item.correct ? 'text-emerald-400' : 'text-rose-400'}">
+                          ${item.correct ? '✓' : '✗'} Q${idx + 1} (${q.slideRef}):
+                        </span>
+                        <span class="text-slate-200">${q.question}</span>
+                        <div class="text-slate-400 mt-0.5">Correct answer: <strong class="text-white">${q.options[q.correct]}</strong></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button onclick="startClimbGame(${bankId})" class="px-5 py-2.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-bold text-sm shadow transition">
+                  🔄 Play Again
+                </button>
+                <button onclick="resetClimbToLobby(${bankId})" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition">
+                  Change Climber / Mode
+                </button>
+                <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+                  Continue to Slide 25 →
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              ${renderMountainSVG(qs.altitudeStep, qs.selectedAvatar.emoji, qs.score)}
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 border-t border-white/10 pt-3 flex justify-between">
+            <span>CPS3524: Social Cognition and Behaviour</span>
+            <span>Ready for Part 3: Pragmatics &amp; Emotion</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize on Window Load
+    window.onload = function () {
+      buildDrawerList();
+      renderSlide();
+      try {
+        if (sessionStorage.getItem("cps3524_w8_unlocked") === "true") {
+          isLectureUnlocked = true;
+          const gate = document.getElementById("passcode-gate");
+          if (gate) gate.classList.add("hidden");
+        } else {
+          const input = document.getElementById("class-passcode-input");
+          if (input) input.focus();
+        }
+      } catch (e) {}
+    };
+  </script>
+</body>
+</html>

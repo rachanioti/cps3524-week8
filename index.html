@@ -67,8 +67,8 @@
 
       <div class="text-center space-y-1.5">
         <div class="text-xs font-bold uppercase tracking-widest text-[#f28c52]">CPS3524 — Social Cognition &amp; Behaviour</div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Communicating Information</h1>
-        <p class="text-xs sm:text-sm text-slate-300">Dr. Eleni Rachanioti • Week 8 Interactive Lecture</p>
+        <h1 id="gate-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Communicating Information</h1>
+        <p id="gate-subheading" class="text-xs sm:text-sm text-slate-300">Dr. Eleni Rachanioti • Week 8 Interactive Lecture</p>
       </div>
 
       <form onsubmit="handleUnlockSubmit(event)" class="space-y-4">
@@ -116,20 +116,20 @@
           type="submit"
           class="w-full py-3.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-extrabold text-sm sm:text-base shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2"
         >
-          <span>Unlock Lecture</span>
+          <span id="gate-unlock-label">Unlock Lecture</span>
         </button>
       </form>
 
-      <div class="text-center text-[11px] text-slate-400 border-t border-white/10 pt-3">
+      <div id="gate-footer-note" class="text-center text-[11px] text-slate-400 border-t border-white/10 pt-3">
         Includes all 45 lecture slides + 2 interactive checkpoints (47 slides total)
       </div>
     </div>
   </div>
 
   <!-- Top Navigation Bar -->
-  <header class="bg-[#0f2537] text-white border-b border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-2 z-30 shadow-md">
+  <header id="top-nav-bar" class="bg-[#0f2537] text-white border-b border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-2 z-30 shadow-md">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-      <button onclick="toggleDrawer()" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2 text-xs sm:text-sm font-medium" title="Slide Index">
+      <button id="drawer-toggle-btn" onclick="toggleDrawer()" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2 text-xs sm:text-sm font-medium" title="Slide Index">
         <svg class="w-4 h-4 text-[#d95d1e]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
         </svg>
@@ -137,7 +137,7 @@
       </button>
       <div class="truncate">
         <span class="text-xs font-bold uppercase tracking-wider text-[#f28c52] block sm:inline sm:mr-2">CPS3524</span>
-        <span class="text-xs sm:text-sm font-medium text-slate-200 truncate">Social Cognition &amp; Behaviour: Communicating Information</span>
+        <span id="header-subtitle" class="text-xs sm:text-sm font-medium text-slate-200 truncate">Social Cognition &amp; Behaviour: Communicating Information</span>
       </div>
     </div>
 
@@ -150,12 +150,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
         </svg>
       </button>
-      <button onclick="goToSlide(23)" class="px-2.5 py-1.5 rounded-lg bg-[#d95d1e] hover:bg-[#c24e14] text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Checkpoint 1 (Slide 24)">
+      <button id="jump-s24-btn" onclick="goToSlide(23)" class="px-2.5 py-1.5 rounded-lg bg-[#d95d1e] hover:bg-[#c24e14] text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Checkpoint 1 (Slide 24)">
         <span>🏔️</span>
         <span class="hidden lg:inline">Climb Quiz (S24)</span>
         <span class="lg:hidden">S24</span>
       </button>
-      <button onclick="goToSlide(40)" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Smile & Emotion Decoder (Slide 41)">
+      <button id="jump-s41-btn" onclick="goToSlide(40)" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow transition flex items-center gap-1" title="Jump to Smile & Emotion Decoder (Slide 41)">
         <span>😊</span>
         <span class="hidden lg:inline">Smile Decoder (S41)</span>
         <span class="lg:hidden">S41</span>
@@ -163,11 +163,14 @@
       <div id="slide-counter" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 text-xs sm:text-sm font-mono font-semibold border border-slate-700">
         1 / 47
       </div>
+      <button id="exit-activity-btn" onclick="exitStandaloneActivity()" class="hidden px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white text-xs font-bold transition shadow">
+        Show Full Lecture
+      </button>
     </div>
   </header>
 
   <!-- Progress Bar -->
-  <div class="w-full h-1.5 bg-slate-800">
+  <div id="top-progress-bar" class="w-full h-1.5 bg-slate-800">
     <div id="progress-bar" class="h-full bg-gradient-to-r from-[#d95d1e] to-amber-400 transition-all duration-300" style="width: 2.12%;"></div>
   </div>
 
@@ -195,7 +198,7 @@
   </main>
 
   <!-- Bottom Control Bar -->
-  <footer class="bg-[#0f2537] text-white border-t border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-4 z-30">
+  <footer id="bottom-nav-bar" class="bg-[#0f2537] text-white border-t border-slate-700/70 px-4 py-2.5 flex items-center justify-between gap-4 z-30">
     <div class="text-xs text-slate-400 hidden sm:flex items-center gap-2">
       <span>University of York Europe Campus • CITY College</span>
       <span>|</span>
@@ -316,7 +319,7 @@
             explanation: "Wittenbaum & Park (2004) showed that sharing common knowledge earns mutual validation and positive social evaluation from teammates."
           },
           {
-            slideRef: "Slide 17",
+            slideRef: "Slide 16",
             question: "What does Herbert Clark (1985) mean by 'Common Ground' in conversation?",
             options: [
               "Standing in the exact same physical room",
@@ -340,7 +343,7 @@
             explanation: "People use positive-test strategies (asking confirmatory questions), which elicits matching answers and creates behavioural confirmation."
           },
           {
-            slideRef: "Slides 21–23",
+            slideRef: "Slides 21–22",
             question: "In the Linguistic Category Model (Semin & Fiedler, 1988), which word class conveys the HIGHEST abstraction and trait stability?",
             options: [
               "Descriptive Action Verbs (DAVs — e.g., 'kick', 'call')",
@@ -407,12 +410,12 @@
           bodyHtml: `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
-                <span class="text-xs font-bold uppercase text-[#f28c52]">Part 1 • Slides 3–16</span>
+                <span class="text-xs font-bold uppercase text-[#f28c52]">Part 1 • Slides 3–15</span>
                 <h3 class="font-bold text-lg mt-1 mb-2">Models &amp; Social Transmission</h3>
                 <p class="text-xs sm:text-sm text-slate-200">Shannon &amp; Weaver, Berlo’s SMCR, Barnlund’s Transactional Model, serial reproduction of stereotypes (Kashima, 2000), and the Shared Information Bias (Wittenbaum &amp; Park, 2004).</p>
               </div>
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="text-xs font-bold uppercase text-[#d95d1e]">Part 2 • Slides 17–24</span>
+                <span class="text-xs font-bold uppercase text-[#d95d1e]">Part 2 • Slides 16–24</span>
                 <h3 class="font-bold text-lg text-[#0f2537] mt-1 mb-2">Common Ground, Questions &amp; Abstraction</h3>
                 <p class="text-xs sm:text-sm text-slate-700">Clark’s Common Ground, question diagnosticity (Snyder &amp; Swann), Semin &amp; Fiedler’s Linguistic Category Model, plus <strong>Slide 24: Time to Climb Quiz</strong>.</p>
               </div>
@@ -437,7 +440,7 @@
         render: () => buildContentSlide({
           slideNum: 3, origNum: 3,
           tag: "Part 1 • Foundations", title: "What is Social Communication?",
-          nextHint: "Next: Core Components of Communication",
+          nextHint: "Next: Shannon & Weaver’s Linear Model",
           bodyHtml: `
             <div class="space-y-4">
               <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
@@ -698,11 +701,11 @@
         render: () => buildContentSlide({
           slideNum: 11, origNum: 11,
           tag: "Schaller et al. (2002)", title: "Selective Pressures on Stereotypes: Trait Communicability",
-          nextHint: "Next: Empirical Findings on Communicability",
+          nextHint: "Next: Audience Tuning & Saying-Is-Believing",
           bodyHtml: `
             <div class="space-y-4 text-xs sm:text-sm">
               <p class="text-slate-600">
-                <strong>Schaller, Conway &amp; Tanchuk (2002)</strong> proposed that cultural stereotypes evolve like memes through interpersonal communication: traits that are more <strong>communicable</strong> become more prominent in collective stereotypes.
+                <strong>Schaller, Conway &amp; Tanchuk (2002)</strong> proposed that cultural stereotypes evolve through interpersonal communication: traits that are more <strong>communicable</strong> become more prominent in collective stereotypes.
               </p>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -729,7 +732,7 @@
         render: () => buildContentSlide({
           slideNum: 12, origNum: 12,
           tag: "Message Tailoring", title: "Audience Tuning & The ‘Saying-Is-Believing’ Effect",
-          nextHint: "Next: Shared Information Bias in Groups",
+          nextHint: "Next: Hidden Profile Paradigm",
           bodyHtml: `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
@@ -781,7 +784,7 @@
         render: () => buildContentSlide({
           slideNum: 14, origNum: 14,
           tag: "Wittenbaum & Park (2004)", title: "Why Groups Favour Shared Information",
-          nextHint: "Next: Mutual Enhancement Effect",
+          nextHint: "Next: Overcoming Shared Information Bias",
           bodyHtml: `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
@@ -831,7 +834,7 @@
         render: () => buildContentSlide({
           slideNum: 16, origNum: 16,
           tag: "Part 2 • Pragmatics & Framing", title: "Common Ground in Conversation (Clark, 1985)",
-          nextHint: "Next: Perspective-Taking & Referential Communication",
+          nextHint: "Next: Audience Design & Egocentrism",
           bodyHtml: `
             <div class="space-y-4 text-xs sm:text-sm">
               <div class="p-5 rounded-2xl bg-[#0f2537] text-white">
@@ -937,7 +940,7 @@
         render: () => buildContentSlide({
           slideNum: 20, origNum: 20,
           tag: "Diagnosticity", title: "Diagnostic vs. Confirmatory Questioning",
-          nextHint: "Next: Language Abstraction & Social Cognition",
+          nextHint: "Next: Linguistic Category Model (LCM)",
           bodyHtml: `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
               <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200">
@@ -2039,16 +2042,87 @@
     }
 
     // =========================================================================
-    // PASSCODE GATE, AUDIO & NAVIGATION STATE (SYNTAX-VERIFIED)
+    // PASSCODE GATE, STANDALONE ACTIVITY DEEP-LINKING & AUDIO STATE
     // =========================================================================
     const CLASS_PASSCODE = "CPS3524";
     let isLectureUnlocked = false;
+    let isStandaloneActivity = false;
     let currentSlide = 0;
     let soundEnabled = true;
     let audioCtx = null;
 
     function isGateOpen() {
       return isLectureUnlocked;
+    }
+
+    function setStandaloneMode(enabled) {
+      isStandaloneActivity = enabled;
+      const bottomBar = document.getElementById("bottom-nav-bar");
+      const progressBar = document.getElementById("top-progress-bar");
+      const drawerBtn = document.getElementById("drawer-toggle-btn");
+      const jumpS24 = document.getElementById("jump-s24-btn");
+      const jumpS41 = document.getElementById("jump-s41-btn");
+      const slideCounter = document.getElementById("slide-counter");
+      const exitBtn = document.getElementById("exit-activity-btn");
+
+      if (bottomBar) bottomBar.classList.toggle("hidden", enabled);
+      if (progressBar) progressBar.classList.toggle("hidden", enabled);
+      if (drawerBtn) drawerBtn.classList.toggle("hidden", enabled);
+      if (jumpS24) jumpS24.classList.toggle("hidden", enabled);
+      if (jumpS41) jumpS41.classList.toggle("hidden", enabled);
+      if (slideCounter) slideCounter.classList.toggle("hidden", enabled);
+      if (exitBtn) exitBtn.classList.toggle("hidden", !enabled);
+    }
+
+    function exitStandaloneActivity() {
+      setStandaloneMode(false);
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+      } catch (e) {}
+    }
+
+    function parseDeepLinkTarget() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const slideParam = params.get("slide");
+        const activityParam = params.get("activity");
+
+        let targetSlideNumber = null;
+        if (activityParam === "1") targetSlideNumber = 24;
+        else if (activityParam === "2") targetSlideNumber = 41;
+        else if (slideParam) {
+          const parsed = parseInt(slideParam, 10);
+          if (!isNaN(parsed) && parsed >= 1 && parsed <= slides.length) {
+            targetSlideNumber = parsed;
+          }
+        }
+
+        if (targetSlideNumber !== null) {
+          currentSlide = targetSlideNumber - 1;
+          const forceFull = params.get("mode") === "full";
+          const isActivitySlide = targetSlideNumber === 24 || targetSlideNumber === 41 || params.get("mode") === "activity";
+          if (isActivitySlide && !forceFull) {
+            setStandaloneMode(true);
+            const gateHeading = document.getElementById("gate-heading");
+            const gateSub = document.getElementById("gate-subheading");
+            const gateBtnLabel = document.getElementById("gate-unlock-label");
+            const gateNote = document.getElementById("gate-footer-note");
+            if (targetSlideNumber === 24) {
+              if (gateHeading) gateHeading.textContent = "Checkpoint 1: Time to Climb!";
+              if (gateSub) gateSub.textContent = "CPS3524 Interactive Mountain Quiz (Slides 1–23)";
+              if (gateBtnLabel) gateBtnLabel.textContent = "Unlock Activity 1";
+              if (gateNote) gateNote.textContent = "Direct Activity Mode • Enter class passcode to start";
+            } else if (targetSlideNumber === 41) {
+              if (gateHeading) gateHeading.textContent = "Smile & Emotion Decoder";
+              if (gateSub) gateSub.textContent = "CPS3524 Interactive Facial Expression Lab (Slides 25–39)";
+              if (gateBtnLabel) gateBtnLabel.textContent = "Unlock Activity 2";
+              if (gateNote) gateNote.textContent = "Direct Activity Mode • Enter class passcode to start";
+            }
+          }
+        }
+      } catch (e) {}
     }
 
     function unlockLecture(persistSession) {
@@ -2062,6 +2136,7 @@
       if (gate) {
         gate.classList.add("hidden");
       }
+      renderSlide();
       playTone("correct");
     }
 
@@ -2162,11 +2237,13 @@
     }
 
     function toggleFullScreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
     }
 
     const avatars = [
@@ -2214,6 +2291,7 @@
     }
 
     function nextSlide() {
+      if (isStandaloneActivity) return;
       if (currentSlide < slides.length - 1) {
         clearAllQuizTimers();
         currentSlide++;
@@ -2222,6 +2300,7 @@
     }
 
     function prevSlide() {
+      if (isStandaloneActivity) return;
       if (currentSlide > 0) {
         clearAllQuizTimers();
         currentSlide--;
@@ -2272,7 +2351,7 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (!isGateOpen()) return;
+      if (!isGateOpen() || isStandaloneActivity) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       if (e.key === "ArrowRight") nextSlide();
       if (e.key === "ArrowLeft") prevSlide();
@@ -2292,7 +2371,7 @@
         touchStartY = e.changedTouches[0].screenY;
       }, { passive: true });
       touchStage.addEventListener("touchend", (e) => {
-        if (!isGateOpen()) return;
+        if (!isGateOpen() || isStandaloneActivity) return;
         const dx = e.changedTouches[0].screenX - touchStartX;
         const dy = e.changedTouches[0].screenY - touchStartY;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -2588,7 +2667,11 @@
               </div>
               <div class="flex flex-wrap gap-3 pt-1">
                 <button onclick="startClimbGame(${bankId})" class="px-5 py-2.5 rounded-xl bg-[#d95d1e] hover:bg-[#c24e14] text-white font-bold text-sm shadow transition">Play Again</button>
-                <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">Continue to Slide 25 →</button>
+                ${isStandaloneActivity ? `
+                  <button onclick="exitStandaloneActivity()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm shadow transition">View Full 47-Slide Deck</button>
+                ` : `
+                  <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">Continue to Slide 25 →</button>
+                `}
               </div>
             </div>
             <div class="lg:col-span-5">${renderMountainSVG(qs.altitudeStep, qs.selectedAvatar.emoji, qs.score)}</div>
@@ -2604,6 +2687,7 @@
     // WINDOW ONLOAD INITIALIZATION
     // =========================================================================
     window.onload = function () {
+      parseDeepLinkTarget();
       buildDrawerList();
       renderSlide();
       try {
